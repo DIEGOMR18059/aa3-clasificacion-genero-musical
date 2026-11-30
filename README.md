@@ -87,6 +87,8 @@ python app.py --share    # además genera una liga pública temporal de Gradio
 
 Se sube una canción y la app devuelve los 3 géneros más probables según la BiGRU, junto con una gráfica de la probabilidad de cada segmento de 3 s.
 
+Por defecto se analiza **la canción completa** (hasta 15 min). La canción se divide en ventanas consecutivas de 30 s, que es la duración con la que se entrenó la BiGRU. La BiGRU clasifica cada ventana, y el género final es el promedio de las ventanas, ponderado por su duración. Una tabla muestra el género de cada ventana. Si se desmarca la casilla, se analizan solo los 30 s centrales, como en el entrenamiento; con un clip de 30 s, los dos modos dan exactamente el mismo resultado. Como GTZAN solo tiene fragmentos de 30 s, no se puede medir con él si analizar la canción completa mejora la exactitud.
+
 ![Demo funcionando](capturas/demo.png)
 
 Hay un video corto de la demo en [capturas/](capturas/).
