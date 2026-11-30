@@ -1,7 +1,7 @@
 """Generate the presentation (PowerPoint, 16:9) with speaker notes.
 
 Usage:  python reporte/generar_presentacion.py
-Output: reporte/AA3_Presentacion_Final_Equipo_N.pptx
+Output: reporte/AA3_Presentacion_Final_Equipo_LuisFranMares.pptx
 """
 import os
 
@@ -13,7 +13,7 @@ from pptx.util import Emu, Inches, Pt
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FIG = os.path.join(ROOT, "figuras")
-OUT = os.path.join(ROOT, "reporte", "AA3_Presentacion_Final_Equipo_N.pptx")
+OUT = os.path.join(ROOT, "reporte", "AA3_Presentacion_Final_Equipo_LuisFranMares.pptx")
 
 INK = RGBColor(0x1F, 0x2A, 0x33)
 MUTED = RGBColor(0x5B, 0x67, 0x70)
@@ -80,7 +80,7 @@ def slide(title, n, notes, kicker=None):
     text(s, Inches(11.9), Inches(7.0), Inches(1.2), Inches(0.4), f"{n}/{TOTAL}", size=11, color=MUTED,
          align=PP_ALIGN.RIGHT)
     text(s, Inches(0.55), Inches(7.0), Inches(9), Inches(0.4),
-         "Clasificación de género musical · YAMNet + BiGRU · Equipo [N]", size=11, color=MUTED)
+         "Clasificación de género musical · YAMNet + BiGRU · Equipo LuisFranMares", size=11, color=MUTED)
     s.notes_slide.notes_text_frame.text = notes
     return s
 
@@ -106,11 +106,11 @@ text(s, Inches(0.9), Inches(2.75), Inches(11.5), Inches(1.0),
      "Clasificación automática de género musical con YAMNet y una BiGRU sobre GTZAN", size=24,
      color=RGBColor(0xD9, 0xE2, 0xEA))
 text(s, Inches(0.9), Inches(4.4), Inches(11.5), Inches(1.6),
-     ["**Equipo [N]: Francisco Marín Castillo · Diego Mares Rodríguez · Luis Pablo López Iracheta",
+     ["**Equipo LuisFranMares: Francisco Marín Castillo · Diego Mares Rodríguez · Luis Pablo López Iracheta",
       "IN1042 Aprendizaje Automático III · Grupo A7 · Dr. Arturo Navarro Saucedo",
       "Universidad Iberoamericana León · 1 de diciembre de 2026"], size=17, color=RGBColor(0xD9, 0xE2, 0xEA))
 s.notes_slide.notes_text_frame.text = (
-    "FRANCISCO (≈20 s). Buenos días. Somos el equipo [N] y les presentamos un asistente que escucha una canción y "
+    "FRANCISCO (≈20 s). Buenos días. Somos el equipo LuisFranMares y les presentamos un asistente que escucha una canción y "
     "sugiere su género musical. Les contaremos el problema, qué existe, cómo lo construimos, una demo y qué tan "
     "bien funciona.")
 

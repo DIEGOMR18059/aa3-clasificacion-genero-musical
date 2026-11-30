@@ -1,7 +1,7 @@
 # Clasificación de género musical con YAMNet + BiGRU (GTZAN)
 
 Proyecto integrador · IN1042 Aprendizaje Automático III · Universidad Iberoamericana León · Otoño 2026
-**Equipo N:** Francisco Marín Castillo, Diego Mares Rodríguez y Luis Pablo López Iracheta
+**Equipo LuisFranMares:** Francisco Marín Castillo, Diego Mares Rodríguez y Luis Pablo López Iracheta
 **Profesor:** Dr. Arturo Navarro Saucedo
 
 ## Qué hace el producto
@@ -118,8 +118,8 @@ La semilla de la partición es `random_state=42` y la de los modelos va de [42, 
 
 ## Reporte y presentación
 
-- Reporte técnico: `AA3_Proyecto_Final_Equipo_N.pdf` (fuente editable en [reporte/](reporte/))
-- Presentación: `AA3_Presentacion_Final_Equipo_N.pdf` (fuente editable en [reporte/](reporte/))
+- Reporte técnico: `AA3_Proyecto_Final_Equipo_LuisFranMares.pdf` (fuente editable en [reporte/](reporte/))
+- Presentación: `AA3_Presentacion_Final_Equipo_LuisFranMares.pdf` (fuente editable en [reporte/](reporte/))
 - Infografía: [figuras/infografia.pdf](figuras/infografia.pdf)
 - Estado del arte: [estado_arte/](estado_arte/)
 

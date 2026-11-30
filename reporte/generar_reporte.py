@@ -1,10 +1,10 @@
 """Generate the technical report (Word) from the project's results.
 
 Usage:  python reporte/generar_reporte.py
-Output: reporte/AA3_Proyecto_Final_Equipo_N.docx
+Output: reporte/AA3_Proyecto_Final_Equipo_LuisFranMares.docx
 
 Text marked [[...]] is highlighted in yellow: it must be completed by the team
-(team number, demo screenshot, Drive link) before exporting the PDF.
+(demo screenshot) before exporting the PDF.
 """
 import os
 import sys
@@ -17,7 +17,7 @@ from docx_helpers import INK, Report, add_runs  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FIG = os.path.join(ROOT, "figuras")
-OUT = os.path.join(ROOT, "reporte", "AA3_Proyecto_Final_Equipo_N.docx")
+OUT = os.path.join(ROOT, "reporte", "AA3_Proyecto_Final_Equipo_LuisFranMares.docx")
 REPO = "https://github.com/DIEGOMR18059/aa3-clasificacion-genero-musical"
 
 R = Report()
@@ -33,7 +33,7 @@ R.p("Departamento de Ingenierías", align="center", size=11, space_after=30)
 R.p("**Clasificación automática de género musical con YAMNet y una red recurrente bidireccional "
     "(BiGRU) sobre el conjunto GTZAN**", align="center", size=20, space_after=14, color=INK)
 R.p("Reporte técnico · Proyecto integrador final", align="center", size=13, space_after=40)
-R.p("**Equipo** [[N]]", align="center", size=12, space_after=6)
+R.p("**Equipo LuisFranMares**", align="center", size=12, space_after=6)
 for name in ("Francisco Marín Castillo", "Diego Mares Rodríguez", "Luis Pablo López Iracheta"):
     R.p(name, align="center", size=12, space_after=2)
 d.add_paragraph()
