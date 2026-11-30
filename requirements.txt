@@ -1,9 +1,10 @@
 # Notebooks tested on Google Colab with TensorFlow 2.21 and Keras 3.13.
 # app.py tested on Windows 11 (CPU), Python 3.12, TensorFlow 2.21, Keras 3.15, Gradio 6.32.
 # Demo app (app.py)
-tensorflow>=2.16
+tensorflow==2.21.*   # 2.22 breaks tensorflow-hub: the resolver picks an old tf-keras (2.15)
 keras>=3.10   # the models were saved with Keras 3.13.2
 tensorflow-hub>=0.16
+tf-keras==2.21.*   # must match the TensorFlow version; tensorflow-hub imports it
 setuptools<81   # tensorflow-hub still imports pkg_resources, missing from fresh venvs
 librosa>=0.10
 gradio>=5.0
