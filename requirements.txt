@@ -1,7 +1,7 @@
 # Tested on Google Colab with TensorFlow 2.21 and Keras 3.13 (Python 3.12/3.13).
 # Demo app (app.py)
 tensorflow>=2.16
-keras>=3.0
+keras>=3.10   # the models were saved with Keras 3.13.2
 tensorflow-hub>=0.16
 librosa>=0.10
 gradio>=5.0
