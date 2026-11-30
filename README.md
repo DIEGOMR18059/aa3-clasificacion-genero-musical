@@ -108,9 +108,12 @@ La semilla de la partición es `random_state=42` y la de los modelos va de [42, 
 
 ## Reporte y presentación
 
-- Reporte técnico: `AA3_Proyecto_Final_Equipo_N.pdf`
-- Presentación: `AA3_Presentacion_Final_Equipo_N.pdf`
+- Reporte técnico: `AA3_Proyecto_Final_Equipo_N.pdf` (fuente editable en [reporte/](reporte/))
+- Presentación: `AA3_Presentacion_Final_Equipo_N.pdf` (fuente editable en [reporte/](reporte/))
+- Infografía: [figuras/infografia.pdf](figuras/infografia.pdf)
 - Estado del arte: [estado_arte/](estado_arte/)
+
+Los `.docx` y `.pptx` de [reporte/](reporte/) se generan con `python reporte/generar_reporte.py` y `python reporte/generar_presentacion.py` (requieren `python-docx` y `python-pptx`). `reporte/exportar_pdf.py` actualiza el índice y exporta a PDF con Word (Windows).
 
 ## Referencias principales
 

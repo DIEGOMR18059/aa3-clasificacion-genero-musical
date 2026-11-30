@@ -11,3 +11,6 @@ venv/
 # Gradio
 .gradio/
 flagged/
+
+# Office lock files
+~$*
