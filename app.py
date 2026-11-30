@@ -55,6 +55,7 @@ EMB_DIM = cfg["EMB_DIM"]
 DURACION = MAX_SEG * SEG_DUR  # 30 s, the same length the model saw during training
 MAX_MINUTOS = 15  # full-song mode analyses at most the first 15 minutes
 MIN_SEG_VENTANA = 3  # a final window shorter than 9 s is dropped (unless it is the only one)
+SUAVIZADO = 3  # the plot's curves are a moving average over 3 segments (9 s)
 
 # Colours shared by the page and the plot (same palette as the team's exam page)
 TEMA = {"fondo": "#070B14", "panel": "#0E1524", "panel2": "#131C2F", "monitor": "#050810", "borde": "#1F2A42",
@@ -103,6 +104,17 @@ def ventanas(segs):
     return np.stack(X), np.array(inicios), np.array(largos)
 
 
+def suavizar(p, k=None):
+    """Centred moving average over k segments of each column of p (shorter windows at the edges)."""
+    k = k or SUAVIZADO
+    if len(p) < k:
+        return p
+    nucleo = np.ones(k)
+    suma = np.apply_along_axis(lambda c: np.convolve(c, nucleo, mode="same"), 0, p)
+    cuenta = np.convolve(np.ones(len(p)), nucleo, mode="same")[:, None]
+    return suma / cuenta
+
+
 def mmss(segundos):
     return f"{int(segundos // 60)}:{int(segundos % 60):02d}"
 
@@ -126,18 +138,38 @@ def predecir(ruta, completa=True):
     graficar = list(np.argsort(p_gru)[::-1][:3])
     graficar += [g for g in dict.fromkeys(p_vent.argmax(axis=1)) if g not in graficar]
     t = inicio + np.arange(len(segs)) * SEG_DUR + SEG_DUR / 2
-    fig, ax = plt.subplots(figsize=(10, 3.8))
+    fin = inicio + len(segs) * SEG_DUR
+    fig, (ax_f, ax) = plt.subplots(2, 1, figsize=(10, 4.4), sharex=True,
+                                   gridspec_kw={"height_ratios": [1, 7], "hspace": 0.08})
     fig.patch.set_facecolor(TEMA["panel"])
+
+    # Top strip: the genre the BiGRU gives each 30 s window (the same as the table)
+    for i, n, p in zip(ini_v, n_v, p_vent):
+        x0, ancho, g = inicio + i * SEG_DUR, n * SEG_DUR, GENRES[p.argmax()]
+        ax_f.barh(0, ancho, left=x0, height=1, color=COLOR_GENERO[g], edgecolor=TEMA["panel"], linewidth=2)
+        if ancho / (fin - inicio) >= 0.07:  # only label blocks wide enough for the text
+            ax_f.text(x0 + ancho / 2, 0, g, ha="center", va="center", fontsize=8.5,
+                      fontweight="bold", color=TEMA["fondo"])
+    ax_f.set_ylim(-0.5, 0.5)
+    ax_f.set_yticks([])
+    ax_f.set_ylabel("BiGRU", rotation=0, ha="right", va="center", fontsize=8.5, color=TEMA["tenue"])
+    ax_f.tick_params(bottom=False)
+    for borde in ax_f.spines.values():
+        borde.set_visible(False)
+    ax_f.set_facecolor(TEMA["panel"])
+
+    # Curves: per-segment probability of the dense network, smoothed with a 9 s moving average
     ax.set_facecolor(TEMA["monitor"])
+    p_suave = suavizar(p_seg)
     for g in graficar:
-        ax.plot(t, p_seg[:, g], marker="o" if len(segs) <= 40 else None, markersize=4, linewidth=2,
+        ax.plot(t, p_suave[:, g], marker="o" if len(segs) <= 40 else None, markersize=4, linewidth=2,
                 color=COLOR_GENERO[GENRES[g]], label=GENRES[g])  # fixed colour per genre
     for i in ini_v[1:]:
         ax.axvline(inicio + i * SEG_DUR, color=TEMA["tenue"], alpha=0.45, linestyle=":", linewidth=1)
     ax.set_ylim(0, 1)
-    ax.set_xlim(inicio, inicio + len(segs) * SEG_DUR)
+    ax.set_xlim(inicio, fin)
     ax.set_xlabel("Tiempo en la canción (s)", color=TEMA["tenue"])
-    ax.set_ylabel("Probabilidad por segmento", color=TEMA["tenue"])
+    ax.set_ylabel(f"Probabilidad (media {SUAVIZADO * SEG_DUR:.0f} s)", color=TEMA["tenue"])
     ax.tick_params(colors=TEMA["tenue"], labelsize=9)
     for borde in ax.spines.values():
         borde.set_color(TEMA["borde"])
@@ -145,7 +177,8 @@ def predecir(ruta, completa=True):
     leyenda = ax.legend(loc="upper left", bbox_to_anchor=(1.01, 1), fontsize=9, frameon=False)
     for texto in leyenda.get_texts():
         texto.set_color(TEMA["texto"])
-    fig.tight_layout()
+    # Fixed margins (tight_layout does not apply to this two-row layout); room on the right for the legend
+    fig.subplots_adjust(left=0.08, right=0.86, bottom=0.13, top=0.97, hspace=0.08)
 
     tabla = [[f"{mmss(inicio + i * SEG_DUR)}-{mmss(min(inicio + (i + n) * SEG_DUR, inicio + len(wav) / SR))}",
               GENRES[p.argmax()], f"{p.max():.0%}"] for i, n, p in zip(ini_v, n_v, p_vent)]
@@ -320,7 +353,9 @@ with gr.Blocks(title="Género musical · YAMNet + BiGRU") as demo:
 
     with gr.Column(elem_classes="tarjeta"):
         gr.HTML(titulo("04", "Cómo cambia a lo largo de la canción",
-                       "Probabilidad de cada segmento de 3 s según la red densa. Las líneas punteadas separan las ventanas."))
+                       "Arriba, el género que la BiGRU da a cada ventana de 30 s. Abajo, la probabilidad de cada "
+                       "segmento de 3 s según la red densa, suavizada con un promedio móvil de 9 s. "
+                       "Las líneas punteadas separan las ventanas."))
         grafica = gr.Plot(show_label=False)
 
     gr.HTML(PIE, padding=False)
