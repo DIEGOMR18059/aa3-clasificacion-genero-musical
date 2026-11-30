@@ -1,0 +1,16 @@
+# Tested on Google Colab with TensorFlow 2.21 and Keras 3.13 (Python 3.12/3.13).
+# Demo app (app.py)
+tensorflow>=2.16
+keras>=3.0
+tensorflow-hub>=0.16
+librosa>=0.10
+gradio>=5.0
+matplotlib>=3.7
+numpy
+
+# Only needed to rerun the notebooks
+scikit-learn>=1.3
+pandas
+seaborn
+scipy
+kagglehub
