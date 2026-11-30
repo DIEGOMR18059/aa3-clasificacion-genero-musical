@@ -1,0 +1,13 @@
+# Assignment PDF (not part of the project)
+in1042-p3-proyecto-final.pdf
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Gradio
+.gradio/
+flagged/

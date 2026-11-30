@@ -1,0 +1,19 @@
+{
+ "GENRES": [
+  "blues",
+  "classical",
+  "country",
+  "disco",
+  "hiphop",
+  "jazz",
+  "metal",
+  "pop",
+  "reggae",
+  "rock"
+ ],
+ "SR_YAMNET": 16000,
+ "HOP_YAMNET": 0.48,
+ "SEG_DUR": 3.0,
+ "MAX_SEG": 10,
+ "EMB_DIM": 1024
+}
