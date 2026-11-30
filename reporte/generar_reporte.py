@@ -809,7 +809,7 @@ R.p("**Reproducción de resultados.** En Google Colab con GPU T4 se ejecutan, en
     "`01_modulo_vision_cnn_transfer.ipynb` (modelos con espectrogramas), `02_yamnet_bigru.ipynb` (sistema final, "
     "líneas base, análisis de errores y guardado de modelos) y, opcionalmente, `03_demo_gradio.ipynb`. Los datos se "
     "descargan automáticamente de Kaggle. Los modelos del sistema final están en la carpeta `modelos/` y los de la "
-    "primera etapa en [[LIGA PÚBLICA DE DRIVE]].")
+    "primera etapa en https://drive.google.com/drive/folders/1-2cJBH_iBxZY7Lbs-e_Ig846jsB6SYXd?usp=sharing.")
 
 R.save(OUT)
 print("saved", OUT)

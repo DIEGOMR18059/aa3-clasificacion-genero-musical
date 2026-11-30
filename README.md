@@ -104,7 +104,17 @@ La semilla de la partición es `random_state=42` y la de los modelos va de [42, 
 ## Modelos entrenados
 
 - **Sistema final (demo):** `modelos/yamnet_bigru.keras` y `modelos/yamnet_densa_segmento.keras`, en este repositorio (unos 3 MB cada uno).
-- **Modelos del Avance 1:** la CNN propia y los modelos de transfer learning pesan más de 100 MB en conjunto. Se pueden descargar de: **[LIGA_PUBLICA_DRIVE_MODELOS_AVANCE1]**.
+- **Modelos del Avance 1:** la CNN propia y los modelos de transfer learning (unos 356 MB en total; ResNet50V2 pesa 207 MB) están en esta carpeta pública de Google Drive: https://drive.google.com/drive/folders/1-2cJBH_iBxZY7Lbs-e_Ig846jsB6SYXd?usp=sharing
+
+  | Archivo | Modelo | Exactitud por parche / por canción |
+  |---|---|---|
+  | `mejor_modelo_cnn_gtzan.keras` | CNN propia | 71.45 % / 74.00 % |
+  | `best_MobileNetV2.keras` | MobileNetV2 (ajuste fino) | 67.71 % / 76.67 % |
+  | `best_ResNet50V2.keras` | ResNet50V2 (ajuste fino) | 63.64 % / 75.33 % |
+  | `best_EfficientNetB0.keras` | EfficientNetB0 (ajuste fino) | 68.51 % / 76.67 % |
+  | `best_VGG16.keras` | VGG16 (ajuste fino) | 70.38 % / 77.33 % |
+
+  Para usarlos en `01_modulo_vision_cnn_transfer.ipynb` o en la sección 3.2 de `02_yamnet_bigru.ipynb`, se copian a la raíz de Google Drive (`MyDrive/`).
 
 ## Reporte y presentación
 
