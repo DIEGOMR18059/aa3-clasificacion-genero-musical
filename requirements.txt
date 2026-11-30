@@ -7,7 +7,7 @@ tensorflow-hub>=0.16
 tf-keras==2.21.*   # must match the TensorFlow version; tensorflow-hub imports it
 setuptools<81   # tensorflow-hub still imports pkg_resources, missing from fresh venvs
 librosa>=0.10
-gradio>=5.0
+gradio>=6.0   # theme, css, head and js are passed to launch() (Gradio 6 API)
 matplotlib>=3.7
 numpy
 
