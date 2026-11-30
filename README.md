@@ -42,7 +42,9 @@ Cambiar el extractor de ImageNet (VGG16) a uno de audio (YAMNet) subió la exact
 ├── notebooks/                     # Cuadernos ejecutados, con sus salidas
 │   ├── 01_modulo_vision_cnn_transfer.ipynb
 │   ├── 02_yamnet_bigru.ipynb
-│   └── 03_demo_gradio.ipynb
+│   ├── 03_demo_gradio.ipynb
+│   ├── 04_ajuste_fino_yamnet.ipynb     # mejora 1: ajuste de las últimas capas de YAMNet
+│   └── 05_fma_particion_artista.ipynb  # mejora 2: FMA con partición por artista
 ├── figuras/                       # Figuras del reporte (extraídas de los cuadernos) y diagrama
 ├── capturas/                      # Capturas y video de la aplicación funcionando
 └── estado_arte/                   # Documento del estado del arte y artículos de referencia
@@ -98,6 +100,8 @@ Los cuadernos están pensados para **Google Colab con GPU T4** (Entorno de ejecu
 1. **[01_modulo_vision_cnn_transfer.ipynb](notebooks/01_modulo_vision_cnn_transfer.ipynb)** (Avance 1). Hace la partición por canción, extrae espectrogramas log-Mel en parches de 3 s y entrena la CNN propia y el transfer learning (MobileNetV2, ResNet50V2, EfficientNetB0 y VGG16). Evalúa por segmento y por canción con soft voting, e incluye Grad-CAM. Las celdas marcadas **(SALTAR)** se omiten si ya se tienen los `.keras` en Drive.
 2. **[02_yamnet_bigru.ipynb](notebooks/02_yamnet_bigru.ipynb)** (sistema final). Usa la misma partición, extrae los embeddings de YAMNet y entrena y evalúa todas las líneas base y la BiGRU con 5 semillas. Incluye la tabla de resultados, las matrices de confusión, el análisis de errores y la prueba de McNemar. En la sección 7 guarda los modelos de la demo. La primera ejecución tarda unos minutos en extraer los embeddings; después usa la caché de Drive.
 3. **[03_demo_gradio.ipynb](notebooks/03_demo_gradio.ipynb)** (opcional). Es la demo en Colab. En local se usa `app.py`.
+4. **[04_ajuste_fino_yamnet.ipynb](notebooks/04_ajuste_fino_yamnet.ipynb)** (mejora 1). Reconstruye YAMNet en Keras 3 con los pesos oficiales (`yamnet.h5`) y verifica que da los mismos embeddings que TF Hub. Después ajusta sus últimas K capas en dos etapas (primero la cabeza, luego K capas con una tasa 10 veces menor) y elige K con validación. Lo compara con YAMNet congelado usando la misma cabeza y el mismo split, y vuelve a entrenar la BiGRU sobre los embeddings ajustados.
+5. **[05_fma_particion_artista.ipynb](notebooks/05_fma_particion_artista.ipynb)** (mejora 2). Usa FMA `small` (8,000 pistas, 8 géneros, 2,309 artistas) con una partición por artista (`StratifiedGroupKFold`), donde ningún artista aparece en dos particiones. Entrena los mismos modelos del cuaderno 02 con esa partición y con una partición aleatoria por pista, para medir cuánto infla los resultados el efecto del artista. Descarga FMA desde `os.unil.cloud.switch.ch` y guarda la caché de embeddings en Drive.
 
 La semilla de la partición es `random_state=42` y la de los modelos va de [42, 7, 123, 2024, 31415]. El conjunto de prueba se usa una sola vez por modelo. Los hiperparámetros se eligen con el de validación.
 
