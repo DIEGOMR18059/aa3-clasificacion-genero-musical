@@ -114,20 +114,25 @@ def predecir(ruta, completa=True):
     p_gru = (p_vent * n_v[:, None]).sum(axis=0) / n_v.sum()
     p_seg = densa.predict(segs, verbose=0)  # (segments, 10)
 
-    top3 = np.argsort(p_gru)[::-1][:3]
+    # Plot the song's top 3 genres plus any genre that wins a window, so the table and the plot agree
+    graficar = list(np.argsort(p_gru)[::-1][:3])
+    graficar += [g for g in dict.fromkeys(p_vent.argmax(axis=1)) if g not in graficar]
+    colores = plt.get_cmap("tab10")
     t = inicio + np.arange(len(segs)) * SEG_DUR + SEG_DUR / 2
-    fig, ax = plt.subplots(figsize=(9, 3.5))
-    for g in top3:
-        ax.plot(t, p_seg[:, g], marker="o" if len(segs) <= 40 else None, linewidth=2, label=GENRES[g])
+    fig, ax = plt.subplots(figsize=(10, 3.8))
+    for g in graficar:
+        ax.plot(t, p_seg[:, g], marker="o" if len(segs) <= 40 else None, linewidth=2,
+                color=colores(g), label=GENRES[g])  # fixed colour per genre
     for i in ini_v[1:]:
         ax.axvline(inicio + i * SEG_DUR, color="gray", linestyle=":", linewidth=1)
     ax.set_ylim(0, 1)
     ax.set_xlabel("Tiempo en la canción (s)")
     ax.set_ylabel("Probabilidad por segmento")
+    # Right-aligned so Gradio's plot label (top-left corner) does not cover it
     ax.set_title("Cómo cambia el género a lo largo de la canción" if completa
-                 else "Cómo cambia el género a lo largo del fragmento analizado")
+                 else "Cómo cambia el género a lo largo del fragmento analizado", loc="right")
     ax.grid(alpha=0.3)
-    ax.legend()
+    ax.legend(loc="upper left", bbox_to_anchor=(1.01, 1), fontsize=9)
     fig.tight_layout()
 
     tabla = [[f"{mmss(inicio + i * SEG_DUR)}-{mmss(min(inicio + (i + n) * SEG_DUR, inicio + len(wav) / SR))}",
