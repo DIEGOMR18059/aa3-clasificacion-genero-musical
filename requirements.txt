@@ -1,8 +1,10 @@
-# Tested on Google Colab with TensorFlow 2.21 and Keras 3.13 (Python 3.12/3.13).
+# Notebooks tested on Google Colab with TensorFlow 2.21 and Keras 3.13.
+# app.py tested on Windows 11 (CPU), Python 3.12, TensorFlow 2.21, Keras 3.15, Gradio 6.32.
 # Demo app (app.py)
 tensorflow>=2.16
 keras>=3.10   # the models were saved with Keras 3.13.2
 tensorflow-hub>=0.16
+setuptools<81   # tensorflow-hub still imports pkg_resources, missing from fresh venvs
 librosa>=0.10
 gradio>=5.0
 matplotlib>=3.7
