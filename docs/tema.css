@@ -112,6 +112,7 @@ th { font-family: var(--mono); font-size: 10px; font-weight: 500; letter-spacing
 td { padding: 10px 8px; border-bottom: 1px solid var(--borde); text-align: right; font-family: var(--mono);
   font-variant-numeric: tabular-nums; white-space: nowrap; }
 th:first-child, td:first-child { text-align: left; padding-left: 0; }
+#tablaMedir td:first-child { white-space: normal; font-family: var(--sans); font-weight: 500; }
 td:nth-child(2) { text-align: left; }
 th:nth-child(2) { text-align: left; }
 td b { color: var(--acento); }
