@@ -1,0 +1,4 @@
+Versión,Tamaño (MB),Accuracy test (%),F1-macro test (%),Mismo género que float32 (%),Dif. máx. de probabilidad vs float32 (mediana),"YAMNet por canción de 30 s (ms, CPU 1 hilo)",En la página
+float32,14.68,85.33,85.31,100.0,0.0,79.0,Sí
+int8,3.78,86.0,86.06,97.3,0.0039,206.0,Sí
+int8_completa,4.12,50.67,45.78,52.7,0.413,46.1,No
