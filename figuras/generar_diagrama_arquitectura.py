@@ -24,11 +24,11 @@ def arrow(x1, y1, x2, y2, label=None, ly=0.18):
 y, h, w = 2.65, 2.15, 2.3
 xs = [0.15 + i*(w+0.47) for i in range(6)]
 box(xs[0], y, w, h, 'Entrada', 'Archivo de audio\n(wav / mp3)\nde cualquier\nduración', C_IN)
-box(xs[1], y, w, h, 'Preprocesamiento', 'Mono, 16 kHz\n(librosa)\n30 s centrales', C_PRE)
-box(xs[2], y, w, h, 'YAMNet (congelado)', 'MobileNet v1\npreentrenada en\nAudioSet (log-Mel 64)\n≈62 embeddings\n1,024-d (cada 0.48 s)', C_YAM, True)
-box(xs[3], y, w, h, 'Agregación temporal', 'Promedio de los\nembeddings por\nsegmento de 3 s\n→ secuencia\n10 × 1,024', C_AGG)
+box(xs[1], y, w, h, 'Preprocesamiento', 'Mono, 16 kHz\n(librosa)\ncanción completa\n(hasta 15 min)', C_PRE)
+box(xs[2], y, w, h, 'YAMNet (congelado)', 'MobileNet v1\npreentrenada en\nAudioSet (log-Mel 64)\n1 embedding 1,024-d\ncada 0.48 s', C_YAM, True)
+box(xs[3], y, w, h, 'Agregación temporal', 'Promedio por\nsegmento de 3 s;\nventanas de 30 s\n→ secuencias\n10 × 1,024', C_AGG)
 box(xs[4], y, w, h, 'BiGRU (entrenada)', 'Masking · Dropout 0.3\nDense 128 por paso\nGRU bidireccional\n64 + 64 · Dropout 0.3\nSoftmax 10 · 206,986 par.', C_MOD, True)
-box(xs[5], y, w, h, 'Salida', 'Género predicho\n+ probabilidades\nde los 10 géneros\n(top-3 en la interfaz)', C_OUT)
+box(xs[5], y, w, h, 'Salida', 'Promedio de las\nventanas (ponderado\npor duración):\ntop-3 + género\nde cada ventana', C_OUT)
 
 mid = y + h/2
 for i in range(5):
@@ -40,7 +40,7 @@ bx, by, bw, bh = xs[3]+0.9, 0.25, 2.9, 1.6
 box(bx, by, bw, bh, 'Densa por segmento', 'Dense 256 · Softmax 10\nprobabilidad de cada\nsegmento de 3 s', C_MOD)
 arrow(xs[3]+w/2, y, xs[3]+w/2+0.5, by+bh)
 ux, uw = xs[5], w
-box(ux, by, uw, bh, 'Interfaz Gradio', 'Etiqueta top-3 +\ngráfica de probabilidad\na lo largo del tiempo', C_UI)
+box(ux, by, uw, bh, 'Interfaz', 'Gradio (local) o página\nmóvil (ONNX en el\nnavegador): top-3,\ntabla y curva', C_UI)
 arrow(bx+bw, by+bh/2, ux, by+bh/2, 'curva temporal', ly=0.08)
 arrow(xs[5]+w/2, y, ux+uw/2, by+bh)
 

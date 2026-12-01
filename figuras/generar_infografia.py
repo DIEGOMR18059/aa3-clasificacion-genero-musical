@@ -59,7 +59,7 @@ ax.text(4.6, 7.95, "Aplicación web (Gradio): subes un audio y ves\nel top-3 y c
 # ---------- How it works ----------
 label(0.45, 7.15, "Cómo funciona")
 steps = [
-    ("Audio", "wav / mp3\n30 s centrales", "#E8EEF7"),
+    ("Audio", "wav / mp3\nventanas de 30 s", "#E8EEF7"),
     ("YAMNet", "red preentrenada\nen 2 M de sonidos\n(congelada)", "#FDEBD3"),
     ("10 segmentos", "un vector de\n1,024 números\npor cada 3 s", "#E8EEF7"),
     ("BiGRU", "lee la secuencia\nen ambos sentidos\n(entrenada)", "#DCF0E3"),

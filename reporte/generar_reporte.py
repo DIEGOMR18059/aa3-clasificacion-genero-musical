@@ -63,9 +63,14 @@ R.p("El volumen de música que se publica en plataformas digitales hace inviable
     "promedio 86.00 % (prueba exacta de McNemar, p = 0.344). Se concluye que el cambio de un extractor visual a "
     "uno entrenado con audio explica la mayor parte de la mejora y que, en fragmentos de 30 s de GTZAN, el género "
     "depende más del timbre que de la estructura temporal. La BiGRU aporta, en cambio, una menor variación entre "
-    "entrenamientos.")
+    "entrenamientos. Se evaluaron además cuatro extensiones. Ajustar las dos últimas capas de YAMNet no mejoró de "
+    "forma significativa al extractor congelado (86.67 % frente a 86.44 %; McNemar, p = 0.727). En FMA, con 8,000 "
+    "pistas y una partición por artista, los modelos alcanzaron entre 62.8 % y 64.1 % en ocho géneros. La aplicación "
+    "ahora analiza la canción completa en ventanas de 30 s, y una versión web exportada a ONNX corre en el "
+    "navegador del celular: con los pesos cuantizados a INT8 ocupa 3.8 MB en lugar de 14.7 MB y obtuvo 86.00 % de "
+    "exactitud en las mismas 150 canciones de prueba.")
 R.p("**Palabras clave:** clasificación de género musical; YAMNet; redes neuronales recurrentes; aprendizaje por "
-    "transferencia; GTZAN.", align="left")
+    "transferencia; GTZAN; FMA; ONNX; cuantización.", align="left")
 R.page_break()
 
 # =====================================================================
@@ -115,21 +120,27 @@ R.numbered([
     "con las mismas métricas, sobre el mismo conjunto de prueba y con una prueba estadística de significancia.",
     "Analizar los errores del sistema con ejemplos concretos para identificar sus límites.",
     "Desarrollar una aplicación de demostración que use el modelo entrenado.",
+    "Evaluar cuatro extensiones del sistema: el ajuste fino de las últimas capas de YAMNet, un conjunto de datos "
+    "más grande con partición por artista (FMA), el análisis de la canción completa y una versión cuantizada que "
+    "corra en un dispositivo móvil.",
 ])
 
 R.h2("1.3 Propuesta de solución")
-R.p("El sistema propuesto convierte el audio a 16 kHz, toma sus 30 s centrales y los procesa con YAMNet "
-    "(Plakal & Ellis, 2020), una red MobileNet v1 preentrenada en AudioSet que se usa congelada. YAMNet produce "
-    "un embedding de 1,024 dimensiones cada 0.48 s; esos embeddings se promedian en diez segmentos de 3 s, y la "
-    "secuencia resultante de 10 × 1,024 alimenta una BiGRU entrenada con GTZAN que predice el género. Una red "
-    "densa por segmento complementa la salida con una curva que muestra cómo cambia la probabilidad de cada género "
-    "a lo largo de la canción. Todo se ofrece en una aplicación web hecha con Gradio.")
+R.p("El sistema propuesto convierte el audio a 16 kHz y lo procesa con YAMNet (Plakal & Ellis, 2020), una red "
+    "MobileNet v1 preentrenada en AudioSet que se usa congelada. YAMNet produce un embedding de 1,024 dimensiones "
+    "cada 0.48 s; esos embeddings se promedian en segmentos de 3 s, y cada ventana de diez segmentos (30 s) forma "
+    "una secuencia de 10 × 1,024 que alimenta una BiGRU entrenada con GTZAN. El género de la canción completa es el "
+    "promedio de las predicciones de sus ventanas. Una red densa por segmento complementa la salida con una curva "
+    "que muestra cómo cambia la probabilidad de cada género a lo largo de la canción. El sistema se ofrece de dos "
+    "formas: una aplicación web hecha con Gradio, que corre en una computadora, y una página que ejecuta los mismos "
+    "modelos, exportados a ONNX, dentro del navegador de un celular.")
 
 R.h2("1.4 Organización del documento")
 R.p("La sección 2 revisa los trabajos relacionados y los compara con la propuesta. La sección 3 explica las "
-    "técnicas utilizadas. La sección 4 describe el producto, su arquitectura y su interfaz. La sección 5 detalla "
-    "los datos, los modelos, el entrenamiento y el protocolo de evaluación. La sección 6 presenta los resultados y "
-    "el análisis de errores, y la sección 7 los discute frente a la literatura. La sección 8 expone las "
+    "técnicas utilizadas. La sección 4 describe el producto, su arquitectura, su interfaz y su versión móvil. La "
+    "sección 5 detalla los datos, los modelos, el entrenamiento, el protocolo de evaluación y el de las "
+    "extensiones. La sección 6 presenta los resultados, el análisis de errores y los resultados de las "
+    "extensiones, y la sección 7 los discute frente a la literatura. La sección 8 expone las "
     "limitaciones, los riesgos y las consideraciones éticas, y la sección 9 cierra con las conclusiones y el "
     "trabajo futuro. El Anexo A contiene la infografía del proyecto.")
 
@@ -321,24 +332,28 @@ R.p("El producto es un asistente de catalogación musical. Está dirigido a pers
     "dedique su tiempo a los casos dudosos.")
 R.p("El flujo de uso es el siguiente:", keep_next=True)
 R.numbered([
-    "La persona abre la aplicación en el navegador y sube un archivo de audio (wav o mp3) o lo graba.",
-    "El sistema analiza los 30 s centrales de la pista y devuelve los tres géneros más probables con su "
-    "probabilidad.",
-    "Una gráfica muestra cómo cambia la probabilidad de esos géneros cada 3 s, lo que ayuda a reconocer pistas "
-    "con secciones de estilos distintos.",
+    "La persona abre la aplicación en el navegador, en una computadora o en el celular, y sube un archivo de "
+    "audio (wav o mp3).",
+    "El sistema analiza la canción completa en ventanas de 30 s y devuelve los tres géneros más probables de toda "
+    "la pista, junto con el género y la confianza de cada ventana.",
+    "Una franja de colores y una gráfica muestran cómo cambia el género a lo largo de la canción, lo que ayuda a "
+    "reconocer pistas con secciones de estilos distintos.",
     "La persona acepta la sugerencia o la corrige. Si la probabilidad del primer género es baja o la gráfica "
     "muestra mucha variación, el caso se marca para revisión.",
 ])
 
 R.h2("4.2 Arquitectura del sistema")
 R.p("La Figura 1 muestra la arquitectura completa. La entrada es un archivo de audio de cualquier duración. El "
-    "módulo de preprocesamiento lo convierte a mono a 16 kHz con librosa y extrae los 30 s centrales, la misma "
-    "duración que vio el modelo durante el entrenamiento. YAMNet, congelado, produce cerca de 62 embeddings de "
-    "1,024 dimensiones, uno cada 0.48 s. El módulo de agregación temporal los promedia en diez segmentos de 3 s y "
-    "forma una secuencia de 10 × 1,024. Esa secuencia entra a dos modelos entrenados: la BiGRU, que produce la "
-    "distribución de probabilidad sobre los diez géneros para toda la canción, y la red densa por segmento, que "
-    "produce una distribución por cada segmento. La interfaz muestra la primera como etiqueta y la segunda como "
-    "curva temporal.")
+    "módulo de preprocesamiento lo convierte a mono a 16 kHz con librosa (hasta 15 min). YAMNet, congelado, "
+    "produce un embedding de 1,024 dimensiones cada 0.48 s. El módulo de agregación temporal promedia los "
+    "embeddings de cada segmento de 3 s y agrupa los segmentos en ventanas consecutivas de diez (30 s), la misma "
+    "duración que vio el modelo durante el entrenamiento; si la última ventana tiene menos de tres segmentos, se "
+    "descarta, salvo que sea la única. Cada ventana, de hasta 10 × 1,024, entra a la BiGRU, que produce una "
+    "distribución de probabilidad sobre los diez géneros. La probabilidad de la canción es el promedio de las "
+    "ventanas, ponderado por el número de segmentos de cada una. En paralelo, la red densa produce una distribución "
+    "por cada segmento de 3 s. La interfaz muestra la primera como etiqueta y como tabla por ventana, y la segunda "
+    "como curva temporal suavizada con un promedio móvil de 9 s. Con un clip de 30 s hay una sola ventana y el "
+    "resultado es idéntico al del sistema evaluado en GTZAN.")
 R.figure(os.path.join(FIG, "arquitectura.png"), "Arquitectura del sistema de clasificación de género musical",
          width_cm=16.0,
          note="Los bordes gruesos marcan los módulos principales. Solo la BiGRU y la red densa se entrenan con "
@@ -348,13 +363,33 @@ R.h2("4.3 Interfaz y forma de uso")
 R.p("La aplicación de demostración está hecha con Gradio y usa los modelos entrenados que se guardan en la "
     "carpeta `modelos/` del repositorio. Se ejecuta localmente con `python app.py`, que abre la interfaz en "
     "http://127.0.0.1:7860; con la opción `--share` se genera además una liga pública temporal. También puede "
-    "correrse en Google Colab con el cuaderno `03_demo_gradio.ipynb`. La Figura 2 muestra la interfaz con una "
-    "canción de ejemplo: a la izquierda se carga el audio y a la derecha aparecen la etiqueta con los tres "
-    "géneros más probables y la gráfica de probabilidad por segmento.")
-R.figure_placeholder("Interfaz de la aplicación de demostración en Gradio",
-                     "[[INSERTAR AQUÍ LA CAPTURA DE LA DEMO (capturas/demo.png)]]",
-                     note="Captura de la aplicación funcionando con una canción de prueba. El repositorio incluye "
-                          "además un video corto de su uso en la carpeta `capturas/`.")
+    "correrse en Google Colab con el cuaderno `03_demo_gradio.ipynb`. La interfaz se organiza en cuatro tarjetas "
+    "numeradas: (1) subir la canción y elegir si se analiza completa o solo sus 30 s centrales; (2) los tres "
+    "géneros más probables de la canción; (3) una tabla con el género y la confianza de cada ventana de 30 s; y "
+    "(4) una franja con el género de cada ventana sobre la curva de probabilidad por segmento.")
+R.p("La Figura 2 muestra la interfaz con un audio de prueba de 3 min formado por seis fragmentos del conjunto de "
+    "prueba de GTZAN, uno por género (classical, jazz, reggae, hiphop, rock y metal). Cada fragmento ocupa "
+    "exactamente una ventana, y el sistema asigna a cada una su género correcto con una confianza de 91 % a 100 %. "
+    "El ejemplo muestra lo que aporta analizar la canción completa: con solo los 30 s centrales se habría obtenido "
+    "una sola etiqueta para una pista que cambia de estilo cinco veces. Como la pista mezcla seis géneros, el "
+    "género global (metal, con apenas 17 %) no tiene sentido por sí solo; en una canción real, la tabla y la franja "
+    "indican si la pista es homogénea o si conviene revisarla.")
+R.figure(os.path.join(ROOT, "capturas", "demo.png"), "Interfaz de la aplicación de demostración en Gradio",
+         width_cm=10.5,
+         note="Audio de prueba de 3 min formado por seis fragmentos de 30 s del conjunto de prueba de GTZAN "
+              "(classical.00094, jazz.00089, reggae.00008, hiphop.00072, rock.00087 y metal.00054). El repositorio "
+              "no incluye el audio.")
+
+R.h2("4.4 Versión móvil")
+R.p("La versión móvil ejecuta el mismo sistema dentro del navegador del celular, sin enviar la canción a ningún "
+    "servidor. Es una página estática publicada con GitHub Pages "
+    "(https://diegomr18059.github.io/aa3-clasificacion-genero-musical/) que usa onnxruntime-web (ONNX Runtime "
+    "developers, 2021) para correr YAMNet, "
+    "la BiGRU y la red densa exportadas al formato ONNX. La página decodifica el audio con la Web Audio API, lo "
+    "convierte a mono a 16 kHz, calcula en JavaScript el mismo espectrograma log-Mel que YAMNet y aplica el mismo "
+    "análisis por ventanas que la aplicación de Gradio. Permite elegir entre la versión original en float32 "
+    "(14.7 MB) y una con los pesos cuantizados a INT8 (3.8 MB), y mide cuánto tarda cada paso en el dispositivo. "
+    "La Figura 12, en la sección 6.8, muestra la página con el mismo audio de prueba.")
 
 # =====================================================================
 # 5. METODOLOGÍA
@@ -483,6 +518,39 @@ R.p("El conjunto de prueba se usó una sola vez por modelo, después de terminar
     "hiperparámetros con validación. La comparación entre la BiGRU y la línea base principal se complementó con la "
     "prueba exacta de McNemar sobre las predicciones de la semilla 42. Además se calcularon el reporte por género "
     "y las matrices de confusión, y se analizaron los errores individuales.")
+
+R.h2("5.5 Protocolo de las extensiones")
+R.p("Después de evaluar el sistema principal se probaron cuatro extensiones, cada una en su propio cuaderno o "
+    "script del repositorio. Las dos primeras buscan mejorar o validar el modelo; las dos últimas, el producto.")
+R.p("**Ajuste fino de las últimas capas de YAMNet** (`04_ajuste_fino_yamnet.ipynb`). El YAMNet de TensorFlow Hub "
+    "no permite descongelar capas, así que se reconstruyó su arquitectura en Keras 3 con los pesos oficiales y se "
+    "verificó que produjera los mismos embeddings (diferencia máxima de 3 × 10⁻⁵). Se entrenó una cabeza densa sobre "
+    "cada parche log-Mel de 0.96 s (la misma de la red densa por segmento), con la predicción de la canción como "
+    "promedio de sus parches. El entrenamiento fue en dos etapas: primero la cabeza con YAMNet congelado (Adam "
+    "1e-3), que sirve como línea base, y después las convoluciones de las últimas *K* capas con una tasa diez veces "
+    "menor (1e-4); las capas de normalización por lotes se mantuvieron congeladas. *K* se eligió entre 2 y 4 con la "
+    "exactitud de validación de la semilla 42, y la comparación final usó tres semillas y el mismo split de GTZAN. "
+    "Con los embeddings del YAMNet ajustado se volvió a entrenar la BiGRU con cinco semillas.")
+R.p("**FMA con partición por artista** (`05_fma_particion_artista.ipynb`). GTZAN no identifica al artista de cada "
+    "pista, de modo que la partición por canción no impide que un mismo artista aparezca en entrenamiento y en "
+    "prueba. Se usó el subconjunto *small* de FMA (Defferrard et al., 2017): 8,000 clips de 30 s de 2,309 artistas "
+    "en ocho géneros balanceados (Electronic, Experimental, Folk, Hip-Hop, Instrumental, International, Pop y "
+    "Rock). La partición se hizo con `StratifiedGroupKFold`, con el artista como grupo, y se comprobó que ningún "
+    "artista quedara en dos conjuntos. Para medir el efecto del artista se construyó además una partición aleatoria "
+    "por pista con los mismos tamaños, en la que 82.9 % de las pistas de prueba tienen un artista presente en "
+    "entrenamiento. Con YAMNet congelado se entrenaron los mismos tres modelos del sistema principal (densa por "
+    "segmento, promedio con regresión logística y BiGRU) en ambas particiones. Se descartaron seis mp3 dañados.")
+R.p("**Canción completa.** Se modificó la aplicación para procesar toda la pista en ventanas de 30 s, como se "
+    "describe en la sección 4.2. Se verificó que, con un clip de 30 s, el resultado fuera idéntico al del modelo "
+    "evaluado, y se probó con audios de 5 s a 3 min 20 s. Como GTZAN solo contiene clips de 30 s, esta extensión no "
+    "puede evaluarse con exactitud sobre el conjunto de prueba; se ilustra con el ejemplo de la Figura 2.")
+R.p("**Versión móvil cuantizada** (`movil/`). Los tres modelos se exportaron al formato ONNX escribiendo sus grafos "
+    "con los pesos reales: en YAMNet, la normalización por lotes se integró en las convoluciones, y la BiGRU se "
+    "tradujo al operador GRU bidireccional de ONNX con el mismo orden de compuertas. Cada modelo exportado se comparó "
+    "con el original en Keras (diferencia máxima de 7 × 10⁻⁶). Se evaluaron dos formas de cuantización a INT8: solo "
+    "los pesos, con una escala por canal de salida, y la cuantización estática completa de pesos y activaciones "
+    "(QDQ), calibrada con 60 canciones de entrenamiento. Las tres versiones se evaluaron sobre las mismas 150 "
+    "canciones de prueba, con el mismo cálculo del espectrograma que hace la página.")
 
 # =====================================================================
 # 6. RESULTADOS
@@ -626,6 +694,124 @@ R.figure(os.path.join(FIG, "probabilidad_por_segmento.png"),
          width_cm=13.0,
          note="Probabilidades de la red densa por segmento para el género real y los géneros predichos.")
 
+R.h2("6.5 Extensión 1: ajuste fino de las últimas capas de YAMNet")
+R.p("En validación, ajustar las dos últimas capas (*K* = 2) empató con YAMNet congelado (87.33 % por canción en "
+    "ambos casos) y ajustar cuatro (*K* = 4) bajó a 84.67 %, por lo que se eligió *K* = 2, que entrena "
+    "1,586,688 pesos convolucionales. La Tabla 8 resume los resultados en prueba. La mejora del ajuste fino es "
+    "menor que la variación entre semillas: con votación suave, la exactitud pasó de 86.44 % ± 0.63 a "
+    "86.67 % ± 0.94; el ajuste ganó con una semilla, empató con otra y perdió con la tercera. Con la semilla 42 "
+    "corrigió 5 canciones y empeoró 3 (McNemar, *p* = 0.727). La BiGRU sobre los embeddings ajustados subió de "
+    "85.47 % a 86.13 %, pero con el doble de variación entre semillas (McNemar, *p* = 0.289). La BiGRU sobre los "
+    "embeddings congelados reprodujo exactamente el resultado de la Tabla 4.")
+R.table(
+    "Resultados del ajuste fino de YAMNet sobre las 150 canciones de prueba",
+    ["Modelo", "Exactitud (%)", "F1-macro (%)", "Corridas", "Pesos entrenables"],
+    [
+        ["YAMNet congelado + cabeza densa por parche", "86.44 ± 0.63", "86.20 ± 0.73", "3", "264,970"],
+        ["YAMNet ajustado (*K* = 2) + cabeza densa por parche", "86.67 ± 0.94", "86.45 ± 1.07", "3", "1,851,658"],
+        ["BiGRU sobre embeddings congelados", "85.47 ± 0.65", "85.64 ± 0.69", "5", "206,986"],
+        ["BiGRU sobre embeddings ajustados (*K* = 2)", "86.13 ± 1.36", "86.15 ± 1.37", "5", "206,986 + capas ajustadas"],
+    ],
+    widths_cm=[6.4, 2.6, 2.6, 1.7, 3.3], font_pt=9, align="lcccr",
+    note="La cabeza densa por parche clasifica cada parche log-Mel de 0.96 s y promedia los parches de la canción. "
+         "Las cinco BiGRU sobre embeddings ajustados usan el mismo YAMNet ajustado (semilla 42), así que su "
+         "desviación no incluye la variación del ajuste fino.",
+)
+R.p("La Figura 9 explica por qué el ajuste no ayudó: al descongelar las capas, la exactitud por parche en "
+    "entrenamiento subió de 75 % a 87 %, mientras que en validación se quedó en 72-73 % y la pérdida de validación "
+    "aumentó de 0.88 a 1.07. Con 699 canciones de entrenamiento, 1.6 millones de pesos adicionales sobreajustan "
+    "desde las primeras épocas. Por género, el cambio más visible fue rock (*recall* de 0.60 a 0.80 con la semilla "
+    "42), aunque con 15 canciones por género son solo tres canciones.")
+R.figure(os.path.join(FIG, "ajuste_fino_curvas.png"),
+         "Curvas de aprendizaje por parche antes y después de descongelar las dos últimas capas de YAMNet",
+         width_cm=15.5,
+         note="Semilla 42. La línea punteada marca el inicio de la segunda etapa (*K* = 2).")
+
+R.h2("6.6 Extensión 2: FMA con partición por artista")
+R.p("La Tabla 9 compara los tres modelos en FMA *small* con las dos particiones. Con artistas nunca vistos, los "
+    "tres quedaron entre 62.8 % y 64.1 % de exactitud en ocho géneros, frente a 12.5 % del azar. Estas cifras no "
+    "son comparables con el 85 % de GTZAN, porque cambian los géneros, el número de clases y los datos. Como en "
+    "GTZAN, la BiGRU no superó a los modelos sin orden: la regresión logística sobre el promedio obtuvo la mayor "
+    "exactitud (64.07 %), y la BiGRU fue la que más varió entre semillas (de 59.9 % a 64.8 %).")
+R.table(
+    "Resultados en FMA small con partición por artista y por pista",
+    ["Modelo", "Exactitud por artista (%)", "F1-macro por artista (%)", "Exactitud por pista (%)",
+     "Diferencia (puntos)"],
+    [
+        ["Densa por segmento + soft voting", "63.20 ± 0.84", "61.42 ± 0.72", "64.07 ± 0.44", "+0.87"],
+        ["Promedio + regresión logística", "64.07", "62.47", "63.09", "−0.98"],
+        ["BiGRU sobre 10 segmentos", "62.81 ± 2.20", "61.29 ± 1.43", "63.42 ± 0.41", "+0.62"],
+    ],
+    widths_cm=[5.0, 2.9, 2.9, 2.9, 2.4], font_pt=9, align="lcccc",
+    note="5,686 pistas de entrenamiento, 975 de validación y 1,333 de prueba en ambas particiones. Media ± "
+         "desviación estándar de cinco semillas; la regresión logística es determinista. La diferencia es la "
+         "exactitud por pista menos la exactitud por artista.",
+)
+R.p("Contra lo esperado, no se observó una inflación clara por el efecto del artista: aunque en la partición por "
+    "pista 82.9 % de las pistas de prueba son de un artista visto en entrenamiento, las diferencias fueron de "
+    "−0.98 a +0.87 puntos, con signo mixto (Figura 10). Este resultado no demuestra que el efecto no exista. Cada "
+    "partición tiene un conjunto de prueba distinto, se probó una sola partición de cada tipo y la desviación "
+    "reportada solo mide la variación entre semillas. Además, al agrupar por artista las proporciones de género "
+    "quedan desiguales; por ejemplo, Instrumental, el género con mejor F1, es 5.4 % de validación y 22.0 % de "
+    "prueba.")
+R.figure(os.path.join(FIG, "fma_artista_vs_pista.png"),
+         "Exactitud en FMA small con partición por artista y por pista", width_cm=13.0,
+         note="Las barras de error indican la desviación estándar entre cinco semillas.")
+R.p("La Figura 11 muestra la matriz de confusión de la BiGRU con partición por artista. Pop fue el género más "
+    "difícil (F1 de 0.34, *recall* de 0.30): sus errores se reparten entre Hip-Hop, Electronic y Folk. Le sigue "
+    "Experimental (F1 de 0.52), un género que por definición agrupa estilos muy distintos. Los mejores fueron "
+    "Instrumental (0.77) y Hip-Hop (0.72).")
+R.figure(os.path.join(FIG, "fma_confusion_bigru.png"),
+         "Matriz de confusión normalizada de la BiGRU en FMA small con partición por artista", width_cm=12.0,
+         note="Semilla 42; 1,333 pistas de prueba.")
+
+R.h2("6.7 Extensión 3: análisis de la canción completa")
+R.p("El análisis por ventanas reproduce exactamente el resultado anterior con clips de 30 s (diferencia de "
+    "probabilidad de 0 en las pruebas) y procesa audios de cualquier duración: un audio de 3 min 20 s se dividió en "
+    "siete ventanas, la última de 20 s. En la Figura 2, cada uno de los seis fragmentos de GTZAN recibió su género "
+    "correcto en su ventana, con una confianza de 91 % a 100 %. Con una canción real, \"Bohemian Rhapsody\" de "
+    "Queen, la tabla por ventana siguió su estructura: pop y country en la balada inicial, rock en el solo de "
+    "guitarra, metal con 93 % en la sección de hard rock y classical en el cierre con piano. La sección de ópera "
+    "recibió rock y disco con confianza baja (19 % y 41 %), porque ese estilo no está entre los diez géneros de "
+    "GTZAN. Ese ejemplo sirve solo como ilustración: sin un conjunto etiquetado de canciones completas, la mejora "
+    "en exactitud no pudo medirse.")
+
+R.h2("6.8 Extensión 4: versión móvil cuantizada")
+R.p("La Tabla 10 compara las versiones en ONNX sobre las 150 canciones de prueba. La versión float32 obtuvo "
+    "exactamente 85.33 %, la misma exactitud de la BiGRU con semilla 42 de la Tabla 5, lo que confirma que la "
+    "exportación y el cálculo del espectrograma en la página reproducen el modelo original. Cuantizar solo los pesos "
+    "a INT8 redujo el tamaño de 14.7 MB a 3.8 MB sin perder exactitud: 86.00 %, con el mismo género que float32 en "
+    "97.3 % de las canciones (cuatro cambian, y la diferencia neta es de una canción).")
+R.table(
+    "Versiones del modelo en ONNX evaluadas sobre las 150 canciones de prueba",
+    ["Versión", "Tamaño (MB)", "Exactitud (%)", "F1-macro (%)", "Mismo género que float32", "En la página"],
+    [
+        ["float32 (original)", "14.7", "85.33", "85.31", "—", "Sí"],
+        ["**INT8, solo pesos**", "**3.8**", "**86.00**", "**86.06**", "97.3 %", "Sí"],
+        ["INT8 completa (pesos y activaciones)", "4.1", "50.67", "45.78", "52.7 %", "No"],
+    ],
+    widths_cm=[5.0, 2.1, 2.2, 2.2, 2.8, 2.0], font_pt=9, bold_rows=(1,), align="lccccc",
+    note="Tamaño total de YAMNet, la BiGRU y la red densa. El procesamiento es el de la página: audio a 16 kHz, "
+         "espectrograma log-Mel calculado igual que en JavaScript y ventanas de 30 s.",
+)
+R.p("La cuantización completa, que también lleva las activaciones a 8 bits, bajó la exactitud a 50.67 %. La causa "
+    "está en YAMNet: después de cada ReLU, alrededor de 77 % de las activaciones valen cero y unos pocos valores "
+    "son grandes, de modo que una sola escala de 8 bits por capa pierde los valores pequeños y el error se acumula a "
+    "lo largo de sus 27 convoluciones. En cambio, cuantizar solo los pesos con una escala por canal conserva una "
+    "correlación de 0.998 con los embeddings originales. Por eso la página usa la versión de pesos INT8. Su ventaja "
+    "es la descarga, no la velocidad: los pesos se convierten a float al ejecutarse, así que ambas versiones tardan "
+    "lo mismo en analizar.")
+R.p("La Figura 12 muestra la página con el mismo audio de la Figura 2, en una ventana del tamaño de un celular. "
+    "Clasificó las seis ventanas igual que la aplicación de Gradio. En Chrome de escritorio, YAMNet tardó entre 0.5 "
+    "y 1.5 s por cada 30 s de audio, según la carga del equipo, y desde el sitio publicado la versión INT8 quedó "
+    "lista en 0.5 s, frente a 2.8 s de float32. [[Agregar aquí los tiempos medidos en el celular del equipo: "
+    "modelo de teléfono, navegador, tiempo de carga y milisegundos por 30 s de cada versión (tarjeta 03 de la "
+    "página).]]")
+R.figure(os.path.join(FIG, "version_movil.png"), "Versión móvil ejecutándose en el navegador", width_cm=15.0,
+         note="Página de la carpeta `docs/` (la que se publica con GitHub Pages), capturada en Chrome con una "
+              "ventana de 390 px de ancho (tamaño de celular) y la versión INT8. Izquierda: elección de la versión; centro: análisis del audio de prueba; "
+              "derecha: comparación de float32 e INT8 en el mismo dispositivo.")
+
 # =====================================================================
 # 7. DISCUSIÓN
 # =====================================================================
@@ -662,6 +848,18 @@ R.p("También difiere la conclusión sobre la recurrencia. Ashraf et al. (2023),
     "sin embargo, la CNN se entrena desde cero con GTZAN y la recurrencia recorre los cuadros de un espectrograma "
     "corto, donde puede compensar las limitaciones de una CNN pequeña. Aquí el extractor ya es fuerte y la "
     "recurrencia opera sobre segmentos de 3 s, lo que deja menos margen de mejora.")
+R.p("**Qué dicen las extensiones.** Las dos extensiones de modelado refuerzan la conclusión principal. Ajustar "
+    "las últimas capas de YAMNet no mejoró de forma demostrable al extractor congelado y sobreajustó desde las "
+    "primeras épocas: con 699 canciones, el conocimiento de AudioSet es difícil de mejorar. En FMA, con ocho veces "
+    "más pistas y artistas nunca vistos, la BiGRU tampoco superó a la regresión logística sobre el promedio, así que "
+    "la ventaja de los modelos sin orden no es una particularidad de GTZAN. Que la partición por artista no "
+    "redujera claramente la exactitud sugiere que, al menos en FMA *small*, donde la mitad de los artistas tiene una "
+    "sola pista, el efecto del artista es pequeño frente a la dificultad propia de géneros como Pop o Experimental; "
+    "confirmarlo requiere varias particiones. Las dos extensiones de producto, en cambio, sí cumplieron su objetivo: "
+    "el análisis por ventanas muestra cómo cambia el género dentro de una canción, y la versión móvil lleva el "
+    "sistema completo al celular con una descarga de 3.8 MB y la misma exactitud. El experimento de cuantización "
+    "deja una lección práctica: en redes con activaciones ReLU muy dispersas como YAMNet, cuantizar las "
+    "activaciones sin reentrenar puede destruir el modelo, aunque cuantizar los pesos sea casi gratuito.")
 R.p("**Qué aporta la solución.** El trabajo no pretende superar el estado del arte, sino ofrecer una estimación "
     "honesta y un producto utilizable. Sus aportes son un protocolo de evaluación sin fuga y con prueba de "
     "significancia, la evidencia de que un extractor de audio preentrenado y congelado basta para alcanzar "
@@ -679,14 +877,16 @@ R.p("**Sesgos y limitaciones de los datos.** GTZAN es pequeño (999 pistas) y ti
     "entrenado con estos datos asignará esas pistas a alguno de los diez géneros conocidos, con una confianza que "
     "puede ser alta aunque la etiqueta sea incorrecta. Además, cada pista tiene una sola etiqueta, mientras que "
     "muchas canciones reales combinan géneros.")
-R.p("**Limitaciones del modelo y de la evaluación.** YAMNet se usó congelado, por lo que no se adaptó a las "
-    "particularidades de la música. La aplicación analiza solo los 30 s centrales de cada pista, que pueden no ser "
-    "representativos en canciones con secciones muy distintas. La partición por canción evita la fuga entre "
-    "segmentos, pero no controla que un mismo artista aparezca en entrenamiento y en prueba, lo que puede "
-    "favorecer el reconocimiento del artista. Finalmente, el conjunto de prueba de 150 canciones solo permite "
-    "detectar diferencias grandes entre modelos.")
+R.p("**Limitaciones del modelo y de la evaluación.** El ajuste fino de YAMNet se probó solo con GTZAN, donde 699 "
+    "canciones no bastan para adaptar 1.6 millones de pesos; no se probó con FMA. En GTZAN, la partición por "
+    "canción no controla que un mismo artista aparezca en entrenamiento y en prueba; en FMA sí se controló, pero con "
+    "una sola partición de cada tipo. El análisis de la canción completa no pudo evaluarse con exactitud, porque no "
+    "se contó con canciones completas etiquetadas. La versión móvil se midió en Chrome de escritorio con una "
+    "ventana de tamaño de celular; los tiempos en teléfonos reales dependen del modelo y del navegador, y en "
+    "celulares con poca memoria las canciones largas pueden no caber (la página analiza hasta 10 min). Finalmente, "
+    "el conjunto de prueba de 150 canciones solo permite detectar diferencias grandes entre modelos.")
 R.p("**Privacidad y derechos de autor.** La aplicación procesa el audio localmente y no almacena los archivos que "
-    "se suben. Las canciones de GTZAN y las que se usen para probar la aplicación tienen derechos de autor, por lo "
+    "se suben; la versión móvil corre por completo en el navegador, así que la canción no sale del teléfono. Las canciones de GTZAN y las que se usen para probar la aplicación tienen derechos de autor, por lo "
     "que el repositorio no redistribuye audio y se recomienda usar solo fragmentos cortos con fines de "
     "demostración.")
 R.p("**Decisiones que no deben depender solo del modelo.** El sistema está pensado como una sugerencia para "
@@ -701,8 +901,9 @@ R.p("**Decisiones que no deben depender solo del modelo.** El sistema está pens
 # =====================================================================
 R.h1("9. Conclusiones y trabajo futuro")
 R.p("Se desarrolló y evaluó un sistema de clasificación automática de género musical que combina YAMNet como "
-    "extractor congelado con una BiGRU sobre diez segmentos por canción, y se puso a disposición mediante una "
-    "aplicación en Gradio. Las conclusiones principales son las siguientes:", keep_next=True)
+    "extractor congelado con una BiGRU sobre ventanas de diez segmentos, y se puso a disposición mediante una "
+    "aplicación en Gradio y una versión que corre en el navegador del celular. Las conclusiones principales son las "
+    "siguientes:", keep_next=True)
 R.numbered([
     "Un extractor preentrenado en audio representa el problema mucho mejor que uno preentrenado en imágenes: con "
     "la misma agregación por canción, YAMNet superó a VGG16 por cerca de 8 puntos de exactitud (85.20 % frente a "
@@ -716,12 +917,21 @@ R.numbered([
     "ellas consistentes con los defectos conocidos de GTZAN. Rock es el género más difícil (F1 de 0.69).",
     "Las exactitudes reportadas en la literatura no son directamente comparables con las de este trabajo, porque "
     "dependen de cómo se dividen los segmentos de cada canción.",
+    "Ajustar las dos últimas capas de YAMNet con GTZAN no mejoró de forma significativa al extractor congelado "
+    "(86.67 % frente a 86.44 %; McNemar, *p* = 0.727) y sobreajustó desde las primeras épocas.",
+    "En FMA *small*, con artistas nunca vistos, los modelos alcanzaron de 62.8 % a 64.1 % en ocho géneros; la "
+    "BiGRU tampoco superó a la regresión logística, y con una partición de cada tipo no se observó una inflación "
+    "clara por el efecto del artista.",
+    "La aplicación analiza ahora la canción completa en ventanas de 30 s, y la versión móvil corre el sistema en el "
+    "navegador con 3.8 MB de modelos INT8 y la misma exactitud (86.00 %). Cuantizar también las activaciones bajó "
+    "la exactitud a 50.67 %.",
 ])
-R.p("Como trabajo futuro se proponen las siguientes líneas: ajustar las últimas capas de YAMNet con los datos de "
-    "música; evaluar con un conjunto más grande y diverso, como FMA (Defferrard et al., 2017), con una partición "
-    "que separe también a los artistas; incorporar géneros latinoamericanos y la clasificación multietiqueta; "
-    "analizar la canción completa en lugar de 30 s; y llevar el modelo a un dispositivo móvil o de borde con "
-    "cuantización, midiendo su tamaño y su latencia.")
+R.p("Como trabajo futuro se proponen las siguientes líneas: incorporar géneros latinoamericanos, como la música "
+    "regional mexicana, el reguetón y la cumbia, y pasar a una clasificación multietiqueta; ajustar YAMNet con los "
+    "datos de FMA, donde hay ocho veces más pistas; repetir la comparación por artista con varias particiones; "
+    "evaluar el análisis por ventanas con canciones completas etiquetadas; y obtener una versión INT8 que también "
+    "sea más rápida, mediante entrenamiento consciente de la cuantización o cuantizando solo las capas menos "
+    "sensibles.")
 
 # =====================================================================
 # REFERENCIAS
@@ -768,6 +978,7 @@ refs = [
     f"[Repositorio de software]. GitHub. {REPO}",
     "McNemar, Q. (1947). Note on the sampling error of the difference between correlated proportions or "
     "percentages. *Psychometrika, 12*(2), 153–157. https://doi.org/10.1007/BF02295996",
+    "ONNX Runtime developers. (2021). *ONNX Runtime* [Software]. https://onnxruntime.ai/",
     "Plakal, M., & Ellis, D. (2020). *YAMNet* [Software]. GitHub. "
     "https://github.com/tensorflow/models/tree/master/research/audioset/yamnet",
     "Schuster, M., & Paliwal, K. K. (1997). Bidirectional recurrent neural networks. *IEEE Transactions on Signal "
@@ -804,11 +1015,15 @@ R.h1("Anexo C. Manual breve de uso y reproducción")
 R.p("**Instalación.** Con Python 3.10 o superior: `git clone` del repositorio, crear un entorno virtual y ejecutar "
     "`pip install -r requirements.txt`.")
 R.p("**Aplicación.** `python app.py` abre la interfaz en http://127.0.0.1:7860. Se sube un audio wav o mp3 y se "
-    "obtienen los tres géneros más probables y la gráfica por segmento.")
+    "obtienen los tres géneros más probables, el género de cada ventana de 30 s y la gráfica por segmento.")
+R.p("**Versión móvil.** Se abre https://diegomr18059.github.io/aa3-clasificacion-genero-musical/ en el navegador "
+    "del celular, se carga una versión (float32 o INT8) y se analiza una canción. Los modelos ONNX se reconstruyen "
+    "con `python movil/exportar_onnx.py` y se cuantizan y evalúan con `python movil/cuantizar_y_evaluar.py`.")
 R.p("**Reproducción de resultados.** En Google Colab con GPU T4 se ejecutan, en orden, "
     "`01_modulo_vision_cnn_transfer.ipynb` (modelos con espectrogramas), `02_yamnet_bigru.ipynb` (sistema final, "
-    "líneas base, análisis de errores y guardado de modelos) y, opcionalmente, `03_demo_gradio.ipynb`. Los datos se "
-    "descargan automáticamente de Kaggle. Los modelos del sistema final están en la carpeta `modelos/` y los de la "
+    "líneas base, análisis de errores y guardado de modelos), opcionalmente `03_demo_gradio.ipynb`, y las "
+    "extensiones `04_ajuste_fino_yamnet.ipynb` y `05_fma_particion_artista.ipynb`. Los datos se "
+    "descargan automáticamente de Kaggle y de FMA. Los modelos del sistema final están en la carpeta `modelos/` y los de la "
     "primera etapa en https://drive.google.com/drive/folders/1-2cJBH_iBxZY7Lbs-e_Ig846jsB6SYXd?usp=sharing.")
 
 R.save(OUT)

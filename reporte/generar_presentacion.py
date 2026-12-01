@@ -29,7 +29,7 @@ prs = Presentation()
 prs.slide_width, prs.slide_height = Inches(13.333), Inches(7.5)
 W, H = prs.slide_width, prs.slide_height
 BLANK = prs.slide_layouts[6]
-TOTAL = 14
+TOTAL = 16
 
 
 def text(slide, x, y, w, h, content, size=18, color=INK, bold=False, align=PP_ALIGN.LEFT, spacing=1.1):
@@ -205,10 +205,11 @@ text(s, Inches(0.7), Inches(5.5), Inches(12), Inches(1.2),
 
 # 6 ---------------------------------------------------------------- Architecture
 s = slide("Arquitectura del sistema", 6,
-          "DIEGO (≈1:15). Entra un audio de cualquier duración. Lo pasamos a mono, 16 kHz, y tomamos los 30 s "
-          "centrales. YAMNet produce un vector de 1,024 números cada medio segundo; los promediamos en 10 segmentos "
-          "de 3 s. La BiGRU lee esa secuencia en ambos sentidos y da la probabilidad de cada género. En paralelo, una "
-          "red densa clasifica cada segmento para dibujar la curva en el tiempo. Solo entrenamos la BiGRU y la densa.")
+          "DIEGO (≈1:15). Entra un audio de cualquier duración y lo pasamos a mono, 16 kHz. YAMNet produce un vector "
+          "de 1,024 números cada medio segundo; los promediamos en segmentos de 3 s y los agrupamos en ventanas de "
+          "30 s, la duración con la que entrenamos. La BiGRU lee cada ventana en ambos sentidos y da la probabilidad "
+          "de cada género; el resultado de la canción es el promedio de sus ventanas. En paralelo, una red densa "
+          "clasifica cada segmento para dibujar la curva en el tiempo. Solo entrenamos la BiGRU y la densa.")
 picture(s, os.path.join(FIG, "arquitectura.png"), Inches(0.4), Inches(1.45), w=Inches(12.5))
 
 # 7 ---------------------------------------------------------------- Data & protocol
@@ -238,13 +239,21 @@ text(s, Inches(6.9), Inches(1.9), Inches(5.9), Inches(4.8),
 
 # 8 ---------------------------------------------------------------- Demo
 s = slide("Demostración", 8,
-          "LUIS PABLO (≈2 min). [DEMO EN VIVO] Abrimos la app con python app.py, subimos una canción y mostramos el "
-          "top-3 y la curva por segmento. Si algo falla, reproducir el video de respaldo de capturas/.",
-          kicker="python app.py  →  http://127.0.0.1:7860")
-b = box(s, Inches(0.7), Inches(1.9), Inches(12), Inches(4.8), fill=YELLOW)
-text(s, Inches(1.0), Inches(3.6), Inches(11.4), Inches(1.4),
-     ["**[INSERTAR CAPTURA DE LA DEMO O DEMO EN VIVO]",
-      "Respaldo: video en capturas/ del repositorio"], size=24, align=PP_ALIGN.CENTER)
+          "LUIS PABLO (≈2 min). [DEMO EN VIVO] Abrimos la app con python app.py y subimos una canción completa, por "
+          "ejemplo Bohemian Rhapsody: la tabla y la franja muestran pop y country en la balada, metal en la parte de "
+          "hard rock y classical en el cierre con piano. Si algo falla, usar esta captura: un audio de 3 min con seis "
+          "fragmentos de prueba de GTZAN, y cada ventana recibe su género correcto.",
+          kicker="python app.py  →  http://127.0.0.1:7860 · analiza la canción completa en ventanas de 30 s")
+picture(s, os.path.join(FIG, "demo_resultados.png"), Inches(0.5), Inches(1.85), h=Inches(5.0))
+text(s, Inches(6.1), Inches(1.95), Inches(6.9), Inches(4.9),
+     ["**Cómo se usa",
+      "1. Se sube un wav o mp3 de cualquier duración",
+      "2. Top-3 de géneros de toda la canción",
+      "3. Género y confianza de cada ventana de 30 s",
+      "4. Franja por ventana y curva por segmento de 3 s",
+      "**En la captura",
+      "Audio de prueba de 3 min: seis fragmentos de GTZAN (classical → jazz → reggae → hiphop → rock → metal). "
+      "Cada ventana recibe su género correcto (91–100 %)."], size=17)
 
 # 9 ---------------------------------------------------------------- Results
 s = slide("Resultados: 150 canciones que el modelo nunca vio", 9,
@@ -305,8 +314,52 @@ text(s, Inches(9.1), Inches(1.9), Inches(4.0), Inches(4.9),
       "• classical y metal: 0.93",
       "• rock: 0.69"], size=16)
 
-# 12 --------------------------------------------------------------- Limits & ethics
-s = slide("Limitaciones, riesgos y ética", 12,
+# 12 --------------------------------------------------------------- Model extensions
+s = slide("Mejoras al modelo: ajuste fino y FMA", 12,
+          "DIEGO (≈1:15). Probamos dos mejoras. Primero, ajustar las dos últimas capas de YAMNet: empató con el "
+          "congelado, 86.7 contra 86.4 %, con p = 0.727, y sobreajusta desde las primeras épocas; con 699 canciones "
+          "no alcanza para mover 1.6 millones de pesos. Segundo, FMA: 8,000 canciones y 2,309 artistas, separando por "
+          "artista. Los modelos quedan en 63-64 % en ocho géneros y otra vez la BiGRU no supera al promedio. "
+          "Separar por artista contra por canción casi no cambió el resultado, pero probamos una sola partición de "
+          "cada tipo, así que no podemos afirmar que el efecto no exista.",
+          kicker="Ninguna mejoró al modelo, y las dos confirman la conclusión principal")
+box(s, Inches(0.7), Inches(1.9), Inches(5.9), Inches(4.85), fill=WHITE, line=BLUE)
+text(s, Inches(0.95), Inches(2.05), Inches(5.4), Inches(4.6),
+     ["**1. Ajustar las 2 últimas capas de YAMNet",
+      "• Congelado: 86.44 % ± 0.63",
+      "• Ajustado: 86.67 % ± 0.94 (McNemar p = 0.727)",
+      "• BiGRU: 85.47 % → 86.13 % ± 1.36",
+      "• Sobreajusta: train 75 → 87 %, validación 72-73 %",
+      "**Con 699 canciones no alcanza para ajustar 1.6 M de pesos"], size=16, color=INK)
+picture(s, os.path.join(FIG, "ajuste_fino_curvas.png"), Inches(0.9), Inches(4.85), w=Inches(5.5))
+picture(s, os.path.join(FIG, "fma_artista_vs_pista.png"), Inches(6.85), Inches(1.9), w=Inches(6.1))
+text(s, Inches(6.85), Inches(4.45), Inches(6.1), Inches(2.4),
+     ["**2. FMA small: 8,000 pistas, 2,309 artistas, 8 géneros",
+      "• Por artista: 62.8-64.1 % (azar 12.5 %); la BiGRU no supera al promedio",
+      "• Por artista vs. por pista: −1.0 a +0.9 puntos, sin inflación clara (una partición de cada tipo)",
+      "• Pop es el género más difícil (F1 0.34)"], size=15, color=INK)
+
+# 13 --------------------------------------------------------------- Product extensions
+s = slide("Mejoras al producto: canción completa y versión móvil", 13,
+          "LUIS PABLO (≈1:15). La app ahora analiza toda la canción en ventanas de 30 s, como vimos en la demo. Y la "
+          "llevamos al celular: exportamos los tres modelos a ONNX y corren dentro del navegador, sin servidor. La "
+          "versión float32 da exactamente el 85.33 % del modelo original. Cuantizando solo los pesos a INT8 baja de "
+          "14.7 a 3.8 MB con la misma exactitud. Cuantizar también las activaciones la destruye: 50.7 %, porque 77 % "
+          "de las activaciones de YAMNet son cero. Pueden abrirla en su celular con la liga.",
+          kicker="diegomr18059.github.io/aa3-clasificacion-genero-musical · la canción no sale del teléfono")
+picture(s, os.path.join(FIG, "movil_resultados.png"), Inches(0.6), Inches(1.75), h=Inches(5.15))
+stat(s, Inches(2.9), Inches(1.95), Inches(3.2), "3.8 MB", "pesos INT8 (antes 14.7 MB):\n4 veces menos descarga", BLUE)
+stat(s, Inches(6.3), Inches(1.95), Inches(3.2), "86.0 %", "exactitud INT8 (float32:\n85.3 %), mismas 150 canciones", GREEN)
+stat(s, Inches(9.7), Inches(1.95), Inches(3.2), "50.7 %", "si también se cuantizan\nlas activaciones", ACCENT)
+text(s, Inches(2.9), Inches(4.1), Inches(10.0), Inches(2.8),
+     ["**Cómo funciona",
+      "• YAMNet, BiGRU y red densa exportadas a ONNX y verificadas contra Keras (diferencia ≤ 7 × 10⁻⁶)",
+      "• onnxruntime-web en el navegador; log-Mel calculado en JavaScript, igual que YAMNet",
+      "• INT8 de pesos: misma velocidad (≈0.5-1.5 s por 30 s de audio en Chrome), pero carga en 0.5 s vs 2.8 s",
+      "• Canción completa: ventanas de 30 s promediadas por duración; con 30 s da lo mismo que antes"], size=16)
+
+# 14 --------------------------------------------------------------- Limits & ethics
+s = slide("Limitaciones, riesgos y ética", 14,
           "FRANCISCO (≈1 min). GTZAN es pequeño, occidental y viejo: no hay música regional mexicana ni reguetón, y el "
           "modelo les pondría una etiqueta equivocada con confianza. Por eso es una sugerencia con una persona que "
           "confirma. No debe decidir regalías, promoción de artistas ni retiro de contenido.",
@@ -314,8 +367,8 @@ s = slide("Limitaciones, riesgos y ética", 12,
 cols = [
     ("Datos", "999 pistas, occidentales, antes de 2002.\nSin música regional mexicana, reguetón ni "
               "cumbia. Etiquetas dudosas.", ACCENT),
-    ("Modelo", "YAMNet congelado; solo 30 s centrales.\nPrueba de 150 canciones: solo detecta "
-               "diferencias grandes.", BLUE),
+    ("Evaluación", "Prueba de 150 canciones: solo detecta diferencias grandes. FMA con una partición de cada tipo. "
+                   "Canción completa sin datos etiquetados para medirla.", BLUE),
     ("Uso responsable", "Una persona confirma. No usarlo solo para regalías, promoción o retiro de contenido. "
                         "No redistribuir audio.", GREEN),
 ]
@@ -325,26 +378,28 @@ for i, (t, b, col) in enumerate(cols):
     text(s, x + Inches(0.25), Inches(2.2), Inches(3.3), Inches(0.6), t, size=24, color=col, bold=True)
     text(s, x + Inches(0.25), Inches(3.0), Inches(3.3), Inches(3.3), b, size=17)
 
-# 13 --------------------------------------------------------------- Conclusions
-s = slide("Conclusiones y siguiente paso", 13,
-          "FRANCISCO (≈1 min). Tres ideas: la representación importa más que el clasificador; leer en orden no ayudó "
-          "en clips de 30 s; y nuestras cifras son honestas porque no hay fuga. El siguiente paso: ajustar YAMNet, "
-          "probar con un dataset más grande y diverso como FMA, con géneros latinos, y llevarlo al celular.",
+# 15 --------------------------------------------------------------- Conclusions
+s = slide("Conclusiones y siguiente paso", 15,
+          "FRANCISCO (≈1 min). Cuatro ideas: la representación importa más que el clasificador; leer en orden no "
+          "ayudó, ni en GTZAN ni en FMA; ajustar YAMNet tampoco, porque faltan datos; y el sistema ya funciona con "
+          "canciones completas y en el celular, con 3.8 MB. Lo que sigue: géneros latinoamericanos y multietiqueta, "
+          "ajustar YAMNet con FMA y una versión INT8 que además sea más rápida.",
           kicker="La representación importa más que el clasificador")
-text(s, Inches(0.7), Inches(1.9), Inches(6.2), Inches(5.0),
+text(s, Inches(0.7), Inches(1.9), Inches(6.4), Inches(5.0),
      ["**Conclusiones",
       "1. Extractor de audio > extractor de imágenes: +8 puntos",
-      "2. BiGRU: 85.5 %, igual que las líneas base sin orden (p = 0.344), pero más estable",
-      "3. En clips de 30 s, el timbre pesa más que la estructura",
-      "4. Cifras sin fuga: no comparables directamente con la literatura"], size=18)
-text(s, Inches(7.1), Inches(1.9), Inches(5.8), Inches(5.0),
+      "2. BiGRU: 85.5 %, igual que las líneas base sin orden (p = 0.344), pero más estable; en FMA tampoco gana",
+      "3. Ajustar YAMNet no mejora con 699 canciones (p = 0.727)",
+      "4. Canción completa y versión móvil INT8: 3.8 MB, 86.0 %",
+      "5. Cifras sin fuga: no comparables directamente con la literatura"], size=17)
+text(s, Inches(7.3), Inches(1.9), Inches(5.6), Inches(5.0),
      ["**Siguiente paso",
-      "• Ajustar las últimas capas de YAMNet",
-      "• Dataset más grande y diverso (FMA) con partición por artista",
-      "• Géneros latinoamericanos y multietiqueta",
-      "• Canción completa y versión móvil cuantizada"], size=18)
+      "• Géneros latinoamericanos (regional mexicano, reguetón, cumbia) y multietiqueta",
+      "• Ajustar YAMNet con FMA (8 veces más datos)",
+      "• Varias particiones por artista",
+      "• INT8 más rápida: entrenamiento consciente de la cuantización"], size=17)
 
-# 14 --------------------------------------------------------------- Thanks
+# 16 --------------------------------------------------------------- Thanks
 s = prs.slides.add_slide(BLANK)
 bg = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, 0, 0, W, H)
 bg.fill.solid(); bg.fill.fore_color.rgb = INK; bg.line.fill.background()
