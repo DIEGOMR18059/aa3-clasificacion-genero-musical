@@ -46,10 +46,12 @@
 
 <section class="tarjeta">
   <div class="tarjeta-tit"><span class="paso">02</span><h2>Analiza una canción</h2></div>
-  <p class="ayuda">wav o mp3, hasta <span id="maxMin">10</span> min. Se divide en ventanas de 30 s; la BiGRU clasifica
-  cada una y se promedian para dar el género.</p>
+  <p class="ayuda">Un archivo mp3, wav o m4a de hasta <span id="maxMin">10</span> min, guardado en el teléfono
+  (Archivos en iPhone, Descargas en Android). Las canciones de Spotify o Apple Music no sirven porque están
+  protegidas. Se divide en ventanas de 30 s; la BiGRU clasifica cada una y se promedian para dar el género.</p>
   <label class="archivo">
-    <input type="file" id="archivo" accept="audio/*">
+    <!-- explicit extensions: with only "audio/*", iOS opens the Apple Music library instead of the Files app -->
+    <input type="file" id="archivo" accept=".mp3,.wav,.m4a,.aac,.ogg,.flac,audio/mpeg,audio/wav,audio/mp4,audio/x-m4a,audio/aac">
     <span class="archivo-btn">Elegir canción</span>
     <span id="nombreArchivo" class="archivo-nombre">Ningún archivo</span>
   </label>
