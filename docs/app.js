@@ -34,8 +34,22 @@ function describirDispositivo() {
 }
 
 // ---------------------------------------------------------------- 01 · load a version
+async function descargar(ruta, intentos = 3) {
+  // retries help on unstable mobile connections
+  for (let i = 1; ; i++) {
+    try {
+      const r = await fetch(ruta);
+      if (!r.ok) throw new Error(`HTTP ${r.status} en ${ruta}`);
+      return await r.arrayBuffer();
+    } catch (e) {
+      if (i >= intentos) throw e;
+      await new Promise((res) => setTimeout(res, 800 * i));
+    }
+  }
+}
+
 async function crearSesion(ruta) {
-  const datos = await (await fetch(ruta)).arrayBuffer();
+  const datos = await descargar(ruta);
   return { sesion: await ort.InferenceSession.create(datos, { executionProviders: ["wasm"] }), bytes: datos.byteLength };
 }
 
@@ -229,7 +243,10 @@ function graficar(vent, pSeg, nSeg, dibujar) {
   ctx.setLineDash([]);
   ctx.textAlign = "center"; ctx.textBaseline = "top";
   const paso = total > 400 ? 120 : total > 120 ? 60 : 10;
-  for (let t = 0; t <= total; t += paso) ctx.fillText(mmss(t), x(t), H - abajo + 6);
+  for (let t = 0; t <= total; t += paso) {
+    ctx.textAlign = t === 0 ? "left" : t + paso > total && x(t) > W - der - 20 ? "right" : "center";  // keep edge labels inside
+    ctx.fillText(mmss(t), x(t), H - abajo + 6);
+  }
   // curves (dense network per 3 s segment, 9 s moving average)
   ctx.lineWidth = 2; ctx.lineJoin = "round";
   for (const g of dibujar) {
@@ -254,7 +271,7 @@ $("btnMedir").onclick = async () => {
     for (let i = 0; i < 5; i++) { const t0 = performance.now(); await MODELO.yamnet.run({ parches: x }); t.push(ms(t0)); }
     t.sort((a, b) => a - b);
     MEDIDAS[MODELO.version] = { mb: MODELO.mb, carga: MODELO.msCarga, mediana: t[2] };
-    $("tablaMedir").innerHTML = "<tr><th>Versión</th><th>Tamaño</th><th>Carga</th><th>30 s de audio</th></tr>" +
+    $("tablaMedir").innerHTML = "<tr><th>Versión</th><th>Tamaño</th><th>Carga</th><th>30 s audio</th></tr>" +
       Object.entries(MEDIDAS).map(([v, m]) => `<tr><td>${v}</td><td>${m.mb.toFixed(1)} MB</td>
         <td>${(m.carga / 1000).toFixed(1)} s</td><td><b>${m.mediana.toFixed(0)} ms</b></td></tr>`).join("");
     $("estadoMedir").textContent = Object.keys(MEDIDAS).length < CFG.versiones.length

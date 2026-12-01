@@ -30,6 +30,15 @@ La evaluación es a nivel canción, sobre **150 canciones de prueba** que ningú
 
 Cambiar el extractor de ImageNet (VGG16) a uno de audio (YAMNet) subió la exactitud de 77 % a ~85 %. La BiGRU empata con las líneas base que no usan el orden temporal: McNemar exacta frente al soft voting, p = 0.344. Su ventaja es la estabilidad, con unas tres veces menos variación entre semillas. El análisis completo está en el reporte técnico y en [notebooks/02_yamnet_bigru.ipynb](notebooks/02_yamnet_bigru.ipynb).
 
+### Extensiones evaluadas
+
+| Extensión | Resultado |
+|---|---|
+| Ajuste fino de las 2 últimas capas de YAMNet ([04](notebooks/04_ajuste_fino_yamnet.ipynb)) | 86.67 ± 0.94 % frente a 86.44 ± 0.63 % del YAMNet congelado (McNemar p = 0.727): no mejora y sobreajusta |
+| FMA *small* con partición por artista ([05](notebooks/05_fma_particion_artista.ipynb)) | 62.8 a 64.1 % en 8 géneros con artistas nunca vistos; la BiGRU no supera al promedio + regresión logística |
+| Canción completa (`app.py`) | Ventanas de 30 s promediadas por duración; con un clip de 30 s da el mismo resultado que antes |
+| Versión móvil ([docs/](docs/), [movil/](movil/)) | ONNX en el navegador; INT8 de pesos: 3.8 MB en lugar de 14.7 MB y 86.00 % de exactitud |
+
 ## Estructura del repositorio
 
 ```
@@ -49,7 +58,7 @@ Cambiar el extractor de ImageNet (VGG16) a uno de audio (YAMNet) subió la exact
 │   └── modelos/                   # YAMNet, BiGRU y red densa en ONNX (float32 e INT8)
 ├── movil/                         # Scripts que exportan a ONNX, cuantizan y evalúan la versión móvil
 ├── figuras/                       # Figuras del reporte (extraídas de los cuadernos) y diagrama
-├── capturas/                      # Capturas y video de la aplicación funcionando
+├── capturas/                      # Capturas de la demo (demo.png) y de la versión móvil (movil.png)
 └── estado_arte/                   # Documento del estado del arte y artículos de referencia
 ```
 
@@ -94,7 +103,7 @@ Por defecto se analiza **la canción completa** (hasta 15 min). La canción se d
 
 ![Demo funcionando](capturas/demo.png)
 
-Hay un video corto de la demo en [capturas/](capturas/).
+La captura usa un audio de prueba de 3 min formado por seis fragmentos del conjunto de prueba de GTZAN (classical, jazz, reggae, hiphop, rock y metal): cada ventana de 30 s recibe su género correcto.
 
 La demo también puede correrse en Colab con [notebooks/03_demo_gradio.ipynb](notebooks/03_demo_gradio.ipynb), que lee los modelos desde Google Drive.
 
@@ -155,8 +164,8 @@ python -m http.server 8000 -d docs     # prueba local en http://127.0.0.1:8000
 
 ## Reporte y presentación
 
-- Reporte técnico: `AA3_Proyecto_Final_Equipo_LuisFranMares.pdf` (fuente editable en [reporte/](reporte/))
-- Presentación: `AA3_Presentacion_Final_Equipo_LuisFranMares.pdf` (fuente editable en [reporte/](reporte/))
+- Reporte técnico: [reporte/AA3_Proyecto_Final_Equipo_LuisFranMares.pdf](reporte/AA3_Proyecto_Final_Equipo_LuisFranMares.pdf) (fuente editable: el `.docx` de la misma carpeta)
+- Presentación: [reporte/AA3_Presentacion_Final_Equipo_LuisFranMares.pdf](reporte/AA3_Presentacion_Final_Equipo_LuisFranMares.pdf) (fuente editable: el `.pptx` de la misma carpeta)
 - Infografía: [figuras/infografia.pdf](figuras/infografia.pdf)
 - Estado del arte: [estado_arte/](estado_arte/)
 
