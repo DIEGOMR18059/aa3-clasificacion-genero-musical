@@ -14,3 +14,6 @@ flagged/
 
 # Office lock files
 ~$*
+
+# Mobile version: downloaded weights and intermediate models
+movil/cache/

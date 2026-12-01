@@ -17,3 +17,8 @@ pandas
 seaborn
 scipy
 kagglehub
+
+# Only needed to rebuild the mobile version (movil/exportar_onnx.py, movil/cuantizar_y_evaluar.py)
+onnx>=1.16
+onnxruntime>=1.18
+truststore   # optional: lets Python use the Windows certificate store behind proxies/antivirus
