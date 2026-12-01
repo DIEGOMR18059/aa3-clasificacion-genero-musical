@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070B14">
+<title>GéneroMusical · versión móvil</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2317BEBB' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18V5l12-2v13'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Ccircle cx='18' cy='16' r='3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="tema.css">
+</head>
+<body>
+<main class="app">
+
+<header class="cabecera">
+  <div class="marca">
+    <span class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+    </span>
+    <span class="marca-txt">GéneroMusical<small>versión móvil</small></span>
+    <span class="pildora"><span class="punto"></span>en el dispositivo</span>
+  </div>
+  <div class="ecualizador" aria-hidden="true" id="ecualizador"></div>
+  <p class="etq">IN1042 · Aprendizaje Automático III · Equipo LuisFranMares</p>
+  <h1>¿Qué género es esta canción?</h1>
+  <p class="sub">YAMNet + BiGRU en ONNX, corriendo <b>dentro de este teléfono</b> con onnxruntime-web:
+  la canción no sale a ningún servidor. Compara la versión original (float32) con la cuantizada (INT8).</p>
+  <dl class="cifras">
+    <div><dt>Géneros</dt><dd>10</dd></div>
+    <div><dt>Exactitud GTZAN</dt><dd>85.5<span> %</span></dd></div>
+    <div><dt>Ventana</dt><dd>30<span> s</span></dd></div>
+  </dl>
+</header>
+
+<section class="tarjeta">
+  <div class="tarjeta-tit"><span class="paso">01</span><h2>Elige y carga una versión</h2></div>
+  <div class="fila">
+    <label for="selVersion" class="sr">Versión</label>
+    <div class="selector"><select id="selVersion"></select></div>
+    <button id="btnCargar" disabled>Cargar</button>
+  </div>
+  <p id="estadoModelo" class="estado">Sin cargar. La primera vez se descargan los modelos.</p>
+</section>
+
+<section class="tarjeta">
+  <div class="tarjeta-tit"><span class="paso">02</span><h2>Analiza una canción</h2></div>
+  <p class="ayuda">wav o mp3, hasta <span id="maxMin">10</span> min. Se divide en ventanas de 30 s; la BiGRU clasifica
+  cada una y se promedian para dar el género.</p>
+  <label class="archivo">
+    <input type="file" id="archivo" accept="audio/*">
+    <span class="archivo-btn">Elegir canción</span>
+    <span id="nombreArchivo" class="archivo-nombre">Ningún archivo</span>
+  </label>
+  <button id="btnAnalizar" class="ancho" disabled>Analizar canción</button>
+  <p id="estadoAnalisis" class="estado" aria-live="polite"></p>
+
+  <div id="resultados" hidden>
+    <div class="ganador">
+      <p class="etq">Género de la canción</p>
+      <p id="generoGanador" class="genero"></p>
+      <div id="barras"></div>
+    </div>
+
+    <div class="monitor-etq"><span>BiGRU por ventana · densa por segmento (media 9 s)</span></div>
+    <div class="monitor"><canvas id="lienzo"></canvas></div>
+    <div id="leyenda" class="leyenda"></div>
+
+    <div class="tabla-envoltura"><table id="tablaVentanas"></table></div>
+
+    <p class="etq espacio">Tiempo en este dispositivo</p>
+    <dl id="tiempos" class="cifras tiempos"></dl>
+    <p id="notaTiempos" class="nota"></p>
+  </div>
+</section>
+
+<section class="tarjeta">
+  <div class="tarjeta-tit"><span class="paso">03</span><h2>Compara float32 contra INT8</h2></div>
+  <p class="ayuda">Mide cuánto tarda YAMNet (la parte más pesada) en procesar 30 s de audio con la versión cargada.
+  Repítelo con la otra versión para compararlas en tu teléfono.</p>
+  <button id="btnMedir" class="secundario ancho" disabled>Medir velocidad</button>
+  <p id="estadoMedir" class="estado"></p>
+  <div class="tabla-envoltura"><table id="tablaMedir"></table></div>
+</section>
+
+<footer class="aviso">
+  <p><b>Uso responsable:</b> el modelo se entrenó con GTZAN (999 pistas de 30 s, música occidental anterior a 2002)
+  y solo conoce 10 géneros: blues, classical, country, disco, hiphop, jazz, metal, pop, reggae y rock.
+  Tómalo como una sugerencia para catalogar, no como una etiqueta definitiva.</p>
+  <p id="dispositivo" class="nota"></p>
+</footer>
+
+</main>
+
+<script>
+  // decorative equaliser bars (same pattern as the Gradio demo)
+  document.getElementById("ecualizador").innerHTML = Array.from({ length: 40 }, (_, i) =>
+    `<i style="--d:${((i * 37) % 100) / 100}s;--h:${30 + ((i * 53) % 70)}%"></i>`).join("");
+</script>
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js"></script>
+<script src="audio.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

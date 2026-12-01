@@ -1,0 +1,31 @@
+{
+ "generos": [
+  "blues",
+  "classical",
+  "country",
+  "disco",
+  "hiphop",
+  "jazz",
+  "metal",
+  "pop",
+  "reggae",
+  "rock"
+ ],
+ "max_minutos": 10,
+ "versiones": [
+  {
+   "nombre": "float32 (original)",
+   "mb": 14.68,
+   "yamnet": "modelos/yamnet_float32.onnx",
+   "bigru": "modelos/bigru_float32.onnx",
+   "densa": "modelos/densa_float32.onnx"
+  },
+  {
+   "nombre": "INT8 (pesos cuantizados)",
+   "mb": 3.78,
+   "yamnet": "modelos/yamnet_int8.onnx",
+   "bigru": "modelos/bigru_int8.onnx",
+   "densa": "modelos/densa_int8.onnx"
+  }
+ ]
+}

@@ -45,6 +45,9 @@ Cambiar el extractor de ImageNet (VGG16) a uno de audio (YAMNet) subió la exact
 │   ├── 03_demo_gradio.ipynb
 │   ├── 04_ajuste_fino_yamnet.ipynb     # mejora 1: ajuste de las últimas capas de YAMNet
 │   └── 05_fma_particion_artista.ipynb  # mejora 2: FMA con partición por artista
+├── docs/                          # Versión móvil: página web (GitHub Pages) que corre en el celular
+│   └── modelos/                   # YAMNet, BiGRU y red densa en ONNX (float32 e INT8)
+├── movil/                         # Scripts que exportan a ONNX, cuantizan y evalúan la versión móvil
 ├── figuras/                       # Figuras del reporte (extraídas de los cuadernos) y diagrama
 ├── capturas/                      # Capturas y video de la aplicación funcionando
 └── estado_arte/                   # Documento del estado del arte y artículos de referencia
@@ -106,6 +109,34 @@ Los cuadernos están pensados para **Google Colab con GPU T4** (Entorno de ejecu
 5. **[05_fma_particion_artista.ipynb](notebooks/05_fma_particion_artista.ipynb)** (mejora 2). Usa FMA `small` (8,000 pistas, 8 géneros, 2,309 artistas) con una partición por artista (`StratifiedGroupKFold`), donde ningún artista aparece en dos particiones. Entrena los mismos modelos del cuaderno 02 con esa partición y con una partición aleatoria por pista, para medir cuánto infla los resultados el efecto del artista. Descarga FMA desde `os.unil.cloud.switch.ch` y guarda la caché de embeddings en Drive.
 
 La semilla de la partición es `random_state=42` y la de los modelos va de [42, 7, 123, 2024, 31415]. El conjunto de prueba se usa una sola vez por modelo. Los hiperparámetros se eligen con el de validación.
+
+## Versión móvil
+
+**Página:** https://diegomr18059.github.io/aa3-clasificacion-genero-musical/
+
+Es el mismo sistema (YAMNet + BiGRU, canción completa en ventanas de 30 s), pero corriendo **dentro del navegador del celular** con [onnxruntime-web](https://onnxruntime.ai/docs/tutorials/web/): la canción no sale a ningún servidor. La página decodifica el audio, lo pasa a 16 kHz, calcula el log-Mel de YAMNet en JavaScript ([docs/audio.js](docs/audio.js)) y corre los tres modelos en ONNX. También mide cuánto tarda cada paso en el dispositivo y permite comparar las dos versiones.
+
+| Versión | Tamaño | Accuracy test (%) | F1-macro test (%) | Mismo género que float32 | En la página |
+|---|---|---|---|---|---|
+| float32 (original) | 14.7 MB | 85.33 | 85.31 | — | Sí |
+| **INT8 (pesos cuantizados)** | **3.8 MB** | **86.00** | **86.06** | 97.3 % (4 de 150 canciones cambian) | Sí |
+| INT8 completa (pesos y activaciones) | 4.1 MB | 50.67 | 45.78 | 52.7 % | No |
+
+Evaluado sobre las mismas 150 canciones de prueba de los cuadernos, con el mismo procesamiento de la página ([movil/resultados_movil.csv](movil/resultados_movil.csv)). La versión float32 da exactamente el 85.33 % de la BiGRU con semilla 42 del cuaderno 02, lo que confirma que la exportación a ONNX y el log-Mel en JavaScript reproducen el modelo original.
+
+- **INT8 de pesos:** cada peso se guarda en 8 bits con una escala por canal de salida y se convierte a float al ejecutarse. La descarga es casi **4 veces menor** con la misma exactitud (la diferencia de 0.67 puntos es una canción). No es más rápida: en el navegador ambas tardan ~0.5 s por cada 30 s de audio (Chrome, Windows); en CPU con Python, INT8 es más lenta porque convierte los pesos en cada ejecución.
+- **INT8 completa:** cuantizar también las activaciones (cuantización estática QDQ, calibrada con 60 canciones de entrenamiento) baja la exactitud a 50.67 %. El 77 % de las activaciones de YAMNet valen 0 después de ReLU y unos pocos valores son grandes: con 8 bits por capa se pierden los valores pequeños y el error se acumula en sus 27 convoluciones. Por eso no se usa en la página.
+
+**Cómo reconstruirla** (en el entorno de la sección de instalación):
+
+```bash
+pip install onnx onnxruntime
+python movil/exportar_onnx.py          # exporta los modelos a ONNX y los verifica contra Keras
+python movil/cuantizar_y_evaluar.py    # cuantiza a INT8 y evalúa en GTZAN (necesita movil/split_canciones.json)
+python -m http.server 8000 -d docs     # prueba local en http://127.0.0.1:8000
+```
+
+`movil/split_canciones.json` es el split de los cuadernos 02 y 04 (en Drive, `AA3_Proyecto_P2/split_canciones.json`). No se puede recalcular en local porque `glob` devuelve los archivos en otro orden que en Colab.
 
 ## Modelos entrenados
 
