@@ -804,9 +804,12 @@ R.p("La cuantización completa, que también lleva las activaciones a 8 bits, ba
 R.p("La Figura 12 muestra la página con el mismo audio de la Figura 2, en una ventana del tamaño de un celular. "
     "Clasificó las seis ventanas igual que la aplicación de Gradio. En Chrome de escritorio, YAMNet tardó entre 0.5 "
     "y 1.5 s por cada 30 s de audio, según la carga del equipo, y desde el sitio publicado la versión INT8 quedó "
-    "lista en 0.5 s, frente a 2.8 s de float32. [[Agregar aquí los tiempos medidos en el celular del equipo: "
-    "modelo de teléfono, navegador, tiempo de carga y milisegundos por 30 s de cada versión (tarjeta 03 de la "
-    "página).]]")
+    "lista en 0.5 s, frente a 2.8 s de float32. En un iPhone con Safari (iOS, 4 núcleos), desde el sitio "
+    "publicado, YAMNet procesó 30 s de audio en 362 ms con float32 y en 359 ms con INT8, es decir, unas 80 veces "
+    "más rápido que el tiempo real y con la misma velocidad en ambas versiones, como se esperaba de una "
+    "cuantización solo de pesos. Los tiempos de carga en el teléfono (0.1 s para float32 y 1.3 s para INT8) no son "
+    "comparables entre sí, porque la versión float32 ya estaba en la caché del navegador. La captura está en "
+    "`capturas/movil_iphone.png`.")
 R.figure(os.path.join(FIG, "version_movil.png"), "Versión móvil ejecutándose en el navegador", width_cm=15.0,
          note="Página de la carpeta `docs/` (la que se publica con GitHub Pages), capturada en Chrome con una "
               "ventana de 390 px de ancho (tamaño de celular) y la versión INT8. Izquierda: elección de la versión; centro: análisis del audio de prueba; "
@@ -882,8 +885,9 @@ R.p("**Limitaciones del modelo y de la evaluación.** El ajuste fino de YAMNet s
     "canción no controla que un mismo artista aparezca en entrenamiento y en prueba; en FMA sí se controló, pero con "
     "una sola partición de cada tipo. El análisis de la canción completa no pudo evaluarse con exactitud, porque no "
     "se contó con canciones completas etiquetadas. La versión móvil se midió en Chrome de escritorio con una "
-    "ventana de tamaño de celular; los tiempos en teléfonos reales dependen del modelo y del navegador, y en "
-    "celulares con poca memoria las canciones largas pueden no caber (la página analiza hasta 10 min). Finalmente, "
+    "ventana de tamaño de celular y en un solo teléfono (un iPhone con Safari); los tiempos en otros teléfonos "
+    "dependen del modelo y del navegador, y en celulares con poca memoria las canciones largas pueden no caber "
+    "(la página analiza hasta 10 min). Finalmente, "
     "el conjunto de prueba de 150 canciones solo permite detectar diferencias grandes entre modelos.")
 R.p("**Privacidad y derechos de autor.** La aplicación procesa el audio localmente y no almacena los archivos que "
     "se suben; la versión móvil corre por completo en el navegador, así que la canción no sale del teléfono. Las canciones de GTZAN y las que se usen para probar la aplicación tienen derechos de autor, por lo "
