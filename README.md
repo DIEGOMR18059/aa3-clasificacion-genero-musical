@@ -166,6 +166,7 @@ python -m http.server 8000 -d docs     # prueba local en http://127.0.0.1:8000
 
 - Reporte técnico: [reporte/AA3_Proyecto_Final_Equipo_LuisFranMares.pdf](reporte/AA3_Proyecto_Final_Equipo_LuisFranMares.pdf) (fuente editable: el `.docx` de la misma carpeta)
 - Presentación: [reporte/AA3_Presentacion_Final_Equipo_LuisFranMares.pdf](reporte/AA3_Presentacion_Final_Equipo_LuisFranMares.pdf) (fuente editable: el `.pptx` de la misma carpeta)
+- Presentación corta para la exposición (12 diapositivas, se enfoca en lo nuevo respecto al Avance 2): [reporte/AA3_Presentacion_Final_Corta.pdf](reporte/AA3_Presentacion_Final_Corta.pdf)
 - Infografía: [figuras/infografia.pdf](figuras/infografia.pdf)
 - Estado del arte: [estado_arte/](estado_arte/)
 
