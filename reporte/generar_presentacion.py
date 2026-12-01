@@ -345,7 +345,8 @@ s = slide("Mejoras al producto: canción completa y versión móvil", 13,
           "llevamos al celular: exportamos los tres modelos a ONNX y corren dentro del navegador, sin servidor. La "
           "versión float32 da exactamente el 85.33 % del modelo original. Cuantizando solo los pesos a INT8 baja de "
           "14.7 a 3.8 MB con la misma exactitud. Cuantizar también las activaciones la destruye: 50.7 %, porque 77 % "
-          "de las activaciones de YAMNet son cero. Pueden abrirla en su celular con la liga.",
+          "de las activaciones de YAMNet son cero. En un iPhone procesa 30 s de audio en unos 360 ms con las dos "
+          "versiones. Pueden abrirla en su celular con la liga.",
           kicker="diegomr18059.github.io/aa3-clasificacion-genero-musical · la canción no sale del teléfono")
 picture(s, os.path.join(FIG, "movil_resultados.png"), Inches(0.6), Inches(1.75), h=Inches(5.15))
 stat(s, Inches(2.9), Inches(1.95), Inches(3.2), "3.8 MB", "pesos INT8 (antes 14.7 MB):\n4 veces menos descarga", BLUE)
@@ -355,7 +356,7 @@ text(s, Inches(2.9), Inches(4.1), Inches(10.0), Inches(2.8),
      ["**Cómo funciona",
       "• YAMNet, BiGRU y red densa exportadas a ONNX y verificadas contra Keras (diferencia ≤ 7 × 10⁻⁶)",
       "• onnxruntime-web en el navegador; log-Mel calculado en JavaScript, igual que YAMNet",
-      "• INT8 de pesos: misma velocidad (≈0.5-1.5 s por 30 s de audio en Chrome), pero carga en 0.5 s vs 2.8 s",
+      "• En un iPhone (Safari): 30 s de audio en ≈360 ms con las dos versiones; INT8 pesa 4 veces menos",
       "• Canción completa: ventanas de 30 s promediadas por duración; con 30 s da lo mismo que antes"], size=16)
 
 # 14 --------------------------------------------------------------- Limits & ethics
